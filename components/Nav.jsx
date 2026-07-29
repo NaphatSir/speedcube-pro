@@ -19,11 +19,15 @@ export default function Nav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
-  // จำแท็บ (route) ล่าสุดที่เปิด — หน้าแรกจะพากลับมาที่นี่
+  // จำแท็บ (route) ล่าสุดที่เปิด — เปิดเว็บครั้งหน้าจะพากลับมาที่นี่
+  // และตั้งธงว่าอยู่ในเว็บแล้ว (sessionStorage) — HomeRedirect ใช้แยกว่ากดโลโก้มาเอง ไม่ต้องเด้ง
   useEffect(() => {
-    if (TABS.some(t => pathname === t.href || pathname.startsWith(t.href + "/"))) {
-      try { localStorage.setItem(LAST_TAB_KEY, pathname); } catch {}
-    }
+    try {
+      sessionStorage.setItem("sc:in-app", "1");
+      if (TABS.some(t => pathname === t.href || pathname.startsWith(t.href + "/"))) {
+        localStorage.setItem(LAST_TAB_KEY, pathname);
+      }
+    } catch {}
     setOpen(false);
   }, [pathname]);
 

@@ -1,14 +1,18 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useState } from "react";
 import { TOP_ROT, TOP_COLOR_NAMES, FACE_COLORS, DEFAULT_TOP, colorizeText, contentMap } from "@/lib/cube.mjs";
 
 const KEY = "sc:top-color";
 const TopColorContext = createContext({ top: DEFAULT_TOP, setTop: () => {} });
 
+// อ่านค่าที่จำไว้ต้องเกิดก่อนเบราว์เซอร์วาดเฟรมแรก ไม่งั้นเห็นสีเหลือง (default) แวบก่อน —
+// ใช้ useLayoutEffect ฝั่ง client (ฝั่ง server ใช้ useEffect กัน warning ตอน SSR)
+const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
 export function TopColorProvider({ children }) {
   const [top, setTop] = useState(DEFAULT_TOP);
-  useEffect(() => {
+  useBeforePaint(() => {
     try {
       const saved = localStorage.getItem(KEY);
       if (saved && saved in TOP_ROT) setTop(saved);
