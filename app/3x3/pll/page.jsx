@@ -6,10 +6,6 @@ export const metadata = {
   title: "สูตร PLL ครบ 21 เคสแข่ง — 3x3",
   description:
     "รวมสูตร PLL ครบ 21 เคสมาตรฐานการแข่งขัน พร้อมแผนภาพลูกศรการสลับชิ้นคำนวณจากเอนจินจริง โหมด Flashcard และ 3D Simulator",
-  openGraph: {
-    title: "สูตร PLL ครบ 21 เคสแข่ง — 3x3",
-    description: "รวมสูตร PLL 3x3 ครบ 21 เคสมาตรฐานแข่งขัน พร้อมแผนภาพลูกศรสลับชิ้น และ 3D Simulator",
-  },
   alternates: { canonical: "/3x3/pll" },
 };
 

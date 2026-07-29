@@ -20,7 +20,7 @@ import { SITE_URL } from "@/lib/site.mjs";
 export const metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "SpeedcubePro — คู่มือและสูตรเล่นรูบิคทุกประเภท",
+    default: "SpeedcubePro — สูตรเล่นรูบิคครบวงจร",
     template: "%s | SpeedcubePro",
   },
   description:
@@ -29,24 +29,16 @@ export const metadata = {
   openGraph: {
     type: "website",
     siteName: "SpeedcubePro",
-    title: "SpeedcubePro — คู่มือและสูตรเล่นรูบิคทุกประเภท",
+    title: "SpeedcubePro — สูตรเล่นรูบิคครบวงจร",
     description: "คู่มือและสูตรเล่นรูบิคครบทุกลูก 2x2 · 3x3 (CFOP ระดับแข่ง) · 4x4 · Pyraminx · Megaminx พร้อม 3D Simulator",
     url: SITE_URL,
-    images: [
-      {
-        url: "/og-image.jpg",
-        width: 1200,
-        height: 630,
-        type: "image/jpeg",
-        alt: "SpeedcubePro Multi-Cube Preview Banner",
-      },
-    ],
+    images: [`${SITE_URL}/og-image.jpg`],
   },
   twitter: {
     card: "summary_large_image",
-    title: "SpeedcubePro — คู่มือและสูตรเล่นรูบิคทุกประเภท",
+    title: "SpeedcubePro — สูตรเล่นรูบิคครบวงจร",
     description: "คู่มือและสูตรเล่นรูบิคครบทุกลูก พร้อม 3D Simulator สมจริง",
-    images: ["/og-image.jpg"],
+    images: [`${SITE_URL}/og-image.jpg`],
   },
 };
 

@@ -7,10 +7,6 @@ export const metadata = {
   title: "สูตรเล่นรูบิคพีระมิด Pyraminx & L3E",
   description:
     "วิธีเล่น Pyraminx สำหรับมือใหม่ทีละขั้น: ยอด+Centers, ขอบชั้นล่าง และสูตร Last 3 Edges ครบทุกเคส พร้อม 3D Simulator",
-  openGraph: {
-    title: "สูตรเล่นรูบิคพีระมิด Pyraminx & L3E",
-    description: "วิธีเล่น Pyraminx มือใหม่ทีละขั้น และสูตร Last 3 Edges ครบทุกเคส พร้อม 3D Simulator",
-  },
   alternates: { canonical: "/pyraminx" },
 };
 

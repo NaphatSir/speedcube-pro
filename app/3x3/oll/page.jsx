@@ -6,10 +6,6 @@ export const metadata = {
   title: "สูตร OLL 2-Look ครบ 10 เคส — 3x3",
   description:
     "รวมสูตร OLL แบบ 2-Look ครบ 10 เคส พร้อมแผนภาพมุมมองบนคำนวณจากเอนจินจริง โหมด Flashcard และ 3D Simulator",
-  openGraph: {
-    title: "สูตร OLL 2-Look ครบ 10 เคส — 3x3",
-    description: "รวมสูตร OLL 2-Look ครบ 10 เคส สำหรับ 3x3 พร้อมแผนภาพมองบน และ 3D Simulator",
-  },
   alternates: { canonical: "/3x3/oll" },
 };
 

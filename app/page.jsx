@@ -10,13 +10,9 @@ const PUZZLE_CARDS = [
 ];
 
 export const metadata = {
-  title: "SpeedcubePro — คู่มือและสูตรเล่นรูบิคทุกประเภท",
+  title: "SpeedcubePro — สูตรเล่นรูบิคครบวงจร",
   description:
     "คู่มือและสูตรเล่นรูบิคทุกประเภท — 3x3 ตั้งแต่ Beginner 7 ขั้นตอนถึง CFOP (F2L, OLL, PLL), 2x2 Ortega, 4x4 Parity, Pyraminx, Megaminx พร้อม 3D Simulator",
-  openGraph: {
-    title: "SpeedcubePro — คู่มือและสูตรเล่นรูบิคทุกประเภท",
-    description: "คู่มือและสูตรเล่นรูบิคครบทุกลูก 2x2 · 3x3 (CFOP ระดับแข่ง) · 4x4 · Pyraminx · Megaminx พร้อม 3D Simulator",
-  },
   alternates: { canonical: "/" },
 };
 

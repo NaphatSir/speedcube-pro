@@ -30,10 +30,6 @@ export const metadata = {
   title: "สูตรเล่นรูบิค 4x4 — Reduction & Parity",
   description:
     "วิธีเล่นรูบิค 4x4 แบบ Reduction ทีละขั้น: ประกอบ Center, จับคู่ขอบ (Edge Pairing), แก้แบบ 3x3 พร้อม OLL Parity และ PLL Parity และ 3D Simulator",
-  openGraph: {
-    title: "สูตรเล่นรูบิค 4x4 — Reduction & Parity",
-    description: "วิธีเล่นรูบิค 4x4 แบบ Reduction: Center, จับคู่ขอบ, OLL/PLL Parity พร้อม 3D Simulator",
-  },
   alternates: { canonical: "/4x4" },
 };
 
