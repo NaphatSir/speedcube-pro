@@ -4,9 +4,13 @@ import { TopColorPicker } from "@/components/TopColor";
 import { F2LBasicCards, F2LAdvSection } from "./F2LCards";
 
 export const metadata = {
-  title: "สูตร F2L และเทคนิค Cross ระดับแข่ง — CFOP 3x3",
+  title: "สูตร F2L & Cross ระดับแข่ง — CFOP 3x3",
   description:
-    "รวมสูตร F2L (First 2 Layers) พื้นฐาน 6 เคส + ขั้นสูง 6 เคสไม่หมุนลูก พร้อมเทคนิคทำ Cross ระดับแข่งจบใน 8 ท่า และตัวอย่างการแก้เต็มลูกแบบ CFOP บน 3D Simulator",
+    "รวมสูตร F2L (First 2 Layers) พื้นฐาน 6 เคส + ขั้นสูง 6 เคสไม่หมุนลูก พร้อมเทคนิค Cross ระดับแข่งจบใน 8 ท่า และตัวอย่างแก้ CFOP บน 3D Simulator",
+  openGraph: {
+    title: "สูตร F2L & Cross ระดับแข่ง — CFOP 3x3",
+    description: "รวมสูตร F2L 3x3 พื้นฐานและขั้นสูง + เทคนิค Cross ระดับแข่ง พร้อม 3D Simulator",
+  },
   alternates: { canonical: "/3x3/f2l" },
 };
 

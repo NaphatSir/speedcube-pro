@@ -1,4 +1,4 @@
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://speedcube-pro.vercel.app";
+import { SITE_URL } from "@/lib/site.mjs";
 
 export default function sitemap() {
   const routes = ["", "/2x2", "/3x3", "/3x3/f2l", "/3x3/oll", "/3x3/pll", "/4x4", "/pyraminx", "/megaminx"];

@@ -5,9 +5,13 @@ import StepCard from "@/components/StepCard";
 import { caseDiagramSVG } from "@/lib/kdiagram.mjs";
 
 export const metadata = {
-  title: "สูตรเล่น Megaminx ทีละขั้นตอน — Beginner Method ครบทุกขั้น",
+  title: "สูตรเล่น Megaminx 12 หน้า ครบทุกขั้นตอน",
   description:
-    "วิธีเล่น Megaminx (รูบิค 12 หน้า) สำหรับมือใหม่ทีละขั้น: ดาวชั้นล่าง, มุมชั้นแรก, ไล่ชั้นด้วยสูตรใส่ขอบ, ดาวชั้นบน (EO), จัดขอบ (EP), วางและบิดมุมชั้นบน พร้อม 3D Simulator",
+    "วิธีเล่น Megaminx (รูบิค 12 หน้า) สำหรับมือใหม่ทีละขั้น: ดาวชั้นล่าง, มุมชั้นแรก, S2L, ดาวชั้นบน (EO), จัดขอบ (EP), วางและบิดมุม พร้อม 3D Simulator",
+  openGraph: {
+    title: "สูตรเล่น Megaminx 12 หน้า ครบทุกขั้นตอน",
+    description: "วิธีเล่น Megaminx (รูบิค 12 หน้า) มือใหม่ทีละขั้น ตั้งแต่ดาวขาวถึงชั้นบน พร้อม 3D Simulator",
+  },
   alternates: { canonical: "/megaminx" },
 };
 

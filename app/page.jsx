@@ -1,6 +1,5 @@
 import Link from "next/link";
 import HomeRedirect from "@/components/HomeRedirect";
-import { PUZZLES } from "@/lib/data.mjs";
 
 const PUZZLE_CARDS = [
   { slug: "2x2", emoji: "🎲", title: "2x2 Pocket", desc: "มุมล้วน ๆ — LBL จากสูตร 3x3 + Ortega PBL ครบ 5 เคส" },
@@ -9,6 +8,17 @@ const PUZZLE_CARDS = [
   { slug: "pyraminx", emoji: "🔺", title: "Pyraminx", desc: "แก้จริงแค่ขอบ 6 ชิ้น — Last 3 Edges ครบทุกเคส" },
   { slug: "megaminx", emoji: "⭐", title: "Megaminx", desc: "3x3 ฉบับ 12 หน้า — ดาว, S2L และ Last Layer ทีละขั้น" },
 ];
+
+export const metadata = {
+  title: "SpeedcubePro — คู่มือและสูตรเล่นรูบิคทุกประเภท",
+  description:
+    "คู่มือและสูตรเล่นรูบิคทุกประเภท — 3x3 ตั้งแต่ Beginner 7 ขั้นตอนถึง CFOP (F2L, OLL, PLL), 2x2 Ortega, 4x4 Parity, Pyraminx, Megaminx พร้อม 3D Simulator",
+  openGraph: {
+    title: "SpeedcubePro — คู่มือและสูตรเล่นรูบิคทุกประเภท",
+    description: "คู่มือและสูตรเล่นรูบิคครบทุกลูก 2x2 · 3x3 (CFOP ระดับแข่ง) · 4x4 · Pyraminx · Megaminx พร้อม 3D Simulator",
+  },
+  alternates: { canonical: "/" },
+};
 
 export default function Home() {
   return (

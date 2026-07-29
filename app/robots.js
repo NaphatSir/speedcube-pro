@@ -1,4 +1,4 @@
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://speedcube-pro.vercel.app";
+import { SITE_URL } from "@/lib/site.mjs";
 
 export default function robots() {
   return {

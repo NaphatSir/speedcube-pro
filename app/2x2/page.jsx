@@ -3,9 +3,13 @@ import { PBL_CASES, OCLL_SHORTCUTS } from "@/lib/data.mjs";
 import AlgCard from "@/components/AlgCard";
 
 export const metadata = {
-  title: "สูตรเล่นรูบิค 2x2 (Pocket Cube) — LBL และ Ortega PBL ครบทุกเคส",
+  title: "สูตรเล่นรูบิค 2x2 — LBL & Ortega PBL",
   description:
-    "วิธีเล่นรูบิค 2x2 สำหรับมือใหม่: ชั้นแรกด้วย Sexy Move, OLL มุม 7 เคส, สลับมุมด้วย Jb-Perm พร้อมสูตร Ortega PBL ครบ 5 เคส (T-Perm, Y-Perm, สลับสองชั้นพร้อมกัน) และ 3D Simulator",
+    "วิธีเล่นรูบิค 2x2 สำหรับมือใหม่: ชั้นแรกด้วย Sexy Move, OLL มุม 7 เคส, สลับมุมด้วย Jb-Perm และสูตร Ortega PBL ครบ 5 เคส พร้อม 3D Simulator",
+  openGraph: {
+    title: "สูตรเล่นรูบิค 2x2 — LBL & Ortega PBL",
+    description: "วิธีเล่นรูบิค 2x2 มือใหม่และขั้นสูง Ortega PBL ครบ 5 เคส พร้อม 3D Simulator",
+  },
   alternates: { canonical: "/2x2" },
 };
 
