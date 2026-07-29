@@ -1,0 +1,22 @@
+{
+  "name": "speedcube-pro",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "node tests/engine.test.mjs && node tests/kpuzzle.test.mjs"
+  },
+  "dependencies": {
+    "cubing": "^0.63.3",
+    "next": "^16.2.12",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.3",
+    "postcss": "^8.5.25",
+    "tailwindcss": "^4.3.3"
+  }
+}

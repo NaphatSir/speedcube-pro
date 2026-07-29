@@ -126,6 +126,7 @@ tailwind.config = {
       <li><a href="#methods" onclick="switchTab('beginner')" class="px-3 py-2 rounded-lg hover:bg-slate-800 hover:text-neon-green transition">Beginner 7-Steps</a></li>
       <li><a href="#methods" onclick="switchTab('cfop')" class="px-3 py-2 rounded-lg hover:bg-slate-800 hover:text-neon-yellow transition">CFOP (F2L/OLL/PLL)</a></li>
       <li><a href="#scramble" class="px-3 py-2 rounded-lg hover:bg-slate-800 hover:text-neon-pink transition">Scramble</a></li>
+      <li><a href="#puzzles" class="px-3 py-2 rounded-lg hover:bg-slate-800 hover:text-neon-cyan transition">2x2 · 4x4 · Minx</a></li>
       <li><a href="#tips" class="px-3 py-2 rounded-lg hover:bg-slate-800 hover:text-neon-violet transition">Pro Tips</a></li>
     </ul>
   </nav>
@@ -135,6 +136,7 @@ tailwind.config = {
     <li><a href="#methods" onclick="switchTab('beginner')" class="block px-3 py-2 rounded-lg hover:bg-slate-800">Beginner 7-Steps</a></li>
     <li><a href="#methods" onclick="switchTab('cfop')" class="block px-3 py-2 rounded-lg hover:bg-slate-800">CFOP (F2L/OLL/PLL)</a></li>
     <li><a href="#scramble" class="block px-3 py-2 rounded-lg hover:bg-slate-800">Scramble</a></li>
+    <li><a href="#puzzles" class="block px-3 py-2 rounded-lg hover:bg-slate-800">2x2 · 4x4 · Minx</a></li>
     <li><a href="#tips" class="block px-3 py-2 rounded-lg hover:bg-slate-800">Pro Tips</a></li>
   </ul>
 </header>
@@ -146,7 +148,7 @@ tailwind.config = {
     เล่นรูบิคจาก <span class="text-neon-green">ศูนย์</span><br class="md:hidden">
     สู่ระดับ <span class="text-neon-yellow neon-text-yellow">แข่งขัน CFOP</span>
   </h1>
-  <p class="mt-4 text-slate-400 max-w-2xl mx-auto">คู่มือสอนเล่นรูบิค 3x3 ครบทุกขั้น ตั้งแต่ Beginner 7 Steps จนถึงสูตรแข่ง F2L / OLL / PLL พร้อม Scramble Generator ในตัว</p>
+  <p class="mt-4 text-slate-400 max-w-2xl mx-auto">คู่มือสอนเล่นรูบิคครบทุกขั้น ตั้งแต่ Beginner 7 Steps จนถึงสูตรแข่ง F2L / OLL / PLL พร้อมสูตร 2x2 · 4x4 · Pyraminx · Megaminx และ Scramble Generator ในตัว</p>
   <div class="mt-8 flex flex-wrap justify-center gap-4">
     <a href="#methods" onclick="switchTab('beginner')" class="px-6 py-3 rounded-xl bg-neon-green/10 border border-neon-green text-neon-green font-semibold hover:bg-neon-green hover:text-slate-950 hover:shadow-glow-green transition">🎯 เริ่มจากมือใหม่</a>
   </div>
@@ -362,9 +364,151 @@ tailwind.config = {
   </div>
 </section>
 
+<!-- ===================== OTHER PUZZLES ===================== -->
+<section id="puzzles" class="max-w-7xl mx-auto px-4 py-12">
+  <h2 class="text-2xl md:text-3xl font-bold text-white mb-2"><span class="text-neon-cyan">05.</span> Other WCA Puzzles <span class="text-lg font-normal text-slate-400">(2x2 · 4x4 · Pyraminx · Megaminx)</span></h2>
+  <p class="text-slate-400 mb-6">เล่น 3x3 เป็นแล้ว ลูกอื่นง่ายกว่าที่คิด — เกือบทุกลูกใช้สูตรที่คุณรู้อยู่แล้วจากข้อ 03 เป็นหลัก</p>
+
+  <div class="flex flex-wrap gap-2 mb-8 bg-slate-900 border border-slate-700 rounded-2xl p-1.5 max-w-2xl">
+    <button id="pzBtn-2x2" onclick="switchPuzzle('2x2')" class="flex-1 py-2.5 px-3 rounded-xl font-bold text-sm transition">2x2</button>
+    <button id="pzBtn-4x4" onclick="switchPuzzle('4x4')" class="flex-1 py-2.5 px-3 rounded-xl font-bold text-sm transition">4x4</button>
+    <button id="pzBtn-pyra" onclick="switchPuzzle('pyra')" class="flex-1 py-2.5 px-3 rounded-xl font-bold text-sm transition">Pyraminx</button>
+    <button id="pzBtn-mega" onclick="switchPuzzle('mega')" class="flex-1 py-2.5 px-3 rounded-xl font-bold text-sm transition">Megaminx</button>
+  </div>
+
+  <!-- 2x2 -->
+  <div id="pz-2x2" class="space-y-5">
+    <p class="text-sm text-slate-300">2x2 คือ <span class="text-white font-semibold">มุมของ 3x3 ล้วน ๆ</span> — ไม่มีขอบ ไม่มี center ทุกสูตรเกี่ยวกับมุมที่เรียนจาก 3x3 ใช้ได้ทันที (ตรวจกับเอนจินของเว็บนี้แล้วทุกสูตร โดยดูเฉพาะมุม)</p>
+    <div class="grid md:grid-cols-3 gap-5">
+      <div class="bg-slate-900/70 border border-slate-700 rounded-2xl p-6 hover:border-neon-cyan transition">
+        <h3 class="font-bold text-neon-cyan mb-2">1) ชั้นแรก</h3>
+        <p class="text-sm text-slate-300 leading-relaxed">ทำหน้าล่างครบ 4 มุมโดยสีข้างตรงกัน — วิธีเดียวกับขั้นที่ 2 ของ Beginner: เอามุมมาไว้บนขวา-หน้าเหนือช่องเป้าหมาย แล้ววน Sexy Move จนหล่นถูกด้าน</p>
+        <div class="mt-3 px-3 py-2 bg-slate-950 rounded-lg border border-slate-700 alg-code text-neon-cyan text-sm font-bold">R U R' U'</div>
+      </div>
+      <div class="bg-slate-900/70 border border-slate-700 rounded-2xl p-6 hover:border-neon-cyan transition">
+        <h3 class="font-bold text-neon-cyan mb-2">2) หงายมุมชั้นบน (OLL)</h3>
+        <p class="text-sm text-slate-300 leading-relaxed">เคสเหมือนขั้นที่ 5 ของ Beginner เป๊ะ — ใช้ตาราง 7 เคส (สูตร 7 / สูตร 8 + คอมโบ) ได้ตรง ๆ เพราะ 2x2 ไม่มีขอบให้สนใจอยู่แล้ว</p>
+        <a href="#methods" onclick="switchTab('beginner')" class="inline-block mt-3 px-3 py-1.5 rounded-lg border border-slate-600 text-xs text-slate-300 hover:border-neon-cyan hover:text-neon-cyan transition">⚡ ไปที่ตาราง 7 เคส (ขั้น 5)</a>
+      </div>
+      <div class="bg-slate-900/70 border border-slate-700 rounded-2xl p-6 hover:border-neon-cyan transition">
+        <h3 class="font-bold text-neon-cyan mb-2">3) สลับมุมชั้นบน</h3>
+        <p class="text-sm text-slate-300 leading-relaxed">หาด้านที่มุมคู่สีเหมือนกัน (Headlights) หันไปซ้ายแล้วทำ Jb-Perm — ไม่มี Headlights ก็ทำสูตร 1 รอบก่อน (เหมือนขั้นที่ 6)</p>
+        <div class="mt-3 px-3 py-2 bg-slate-950 rounded-lg border border-slate-700 alg-code text-neon-cyan text-xs font-bold">R U R' F' R U R' U' R' F R2 U' R' U'</div>
+      </div>
+    </div>
+    <div class="bg-slate-900/70 border border-slate-700 rounded-2xl p-6">
+      <h3 class="font-bold text-white mb-1">🏆 ขั้นสูง: Ortega PBL — สลับมุมสองชั้นพร้อมกันในสูตรเดียว</h3>
+      <p class="text-xs text-slate-400 mb-4">ทำหน้าแรกแบบไม่ต้องให้สีข้างตรง (เร็วกว่ามาก) → OLL → จบด้วย PBL ตามเคสข้างล่าง (บน/ล่าง = ชั้นบนสลับแบบไหน / ชั้นล่างสลับแบบไหน)</p>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
+        <div class="bg-slate-950/60 border border-slate-700 rounded-xl p-3"><p class="text-xs text-slate-400 mb-1">บนสลับข้าง · ล่างเสร็จ</p><p class="alg-code text-neon-cyan text-xs font-bold">R U R' U' R' F R2 U' R' U' R U R' F'</p><p class="text-[10px] text-slate-500 mt-1">T-Perm</p></div>
+        <div class="bg-slate-950/60 border border-slate-700 rounded-xl p-3"><p class="text-xs text-slate-400 mb-1">บนสลับทแยง · ล่างเสร็จ</p><p class="alg-code text-neon-cyan text-xs font-bold">F R U' R' U' R U R' F' R U R' U' R' F R F'</p><p class="text-[10px] text-slate-500 mt-1">Y-Perm</p></div>
+        <div class="bg-slate-950/60 border border-slate-700 rounded-xl p-3"><p class="text-xs text-slate-400 mb-1">บนข้าง · ล่างข้าง</p><p class="alg-code text-neon-cyan text-xs font-bold">R2 U' B2 U2 R2 U' R2</p></div>
+        <div class="bg-slate-950/60 border border-slate-700 rounded-xl p-3"><p class="text-xs text-slate-400 mb-1">บนทแยง · ล่างทแยง</p><p class="alg-code text-neon-cyan text-xs font-bold">R2 F2 R2</p></div>
+        <div class="bg-slate-950/60 border border-slate-700 rounded-xl p-3"><p class="text-xs text-slate-400 mb-1">บนทแยง · ล่างข้าง</p><p class="alg-code text-neon-cyan text-xs font-bold">R2 U R2 U' R2 U R2 U' R2</p><p class="text-[10px] text-slate-500 mt-1">ถือด้านทแยงไว้บน</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4x4 -->
+  <div id="pz-4x4" class="hidden space-y-5">
+    <p class="text-sm text-slate-300">4x4 ใช้วิธี <span class="text-white font-semibold">Reduction</span> — ประกอบให้กลายเป็น 3x3 แล้วแก้แบบ 3x3 · สัญลักษณ์เพิ่ม: <span class="alg-code text-neon-green">Rw</span> = ขวา 2 ชั้น, <span class="alg-code text-neon-green">2R</span> = ชั้นในขวาอย่างเดียว, <span class="alg-code text-neon-green">Uw2</span> = บน 2 ชั้นหมุน 180°</p>
+    <div class="grid md:grid-cols-3 gap-5">
+      <div class="bg-slate-900/70 border border-slate-700 rounded-2xl p-6 hover:border-neon-green transition">
+        <h3 class="font-bold text-neon-green mb-2">1) ประกอบ Center (2x2 กลาง 6 หน้า)</h3>
+        <p class="text-sm text-slate-300 leading-relaxed">4x4 ไม่มี center ตายตัว ต้องจำผังสีเอง: ขาวบน-เขียวหน้า → แดงขวา ส้มซ้าย น้ำเงินหลัง เหลืองล่าง เริ่มจากขาว → เหลือง (ฝั่งตรงข้าม) → ที่เหลือไล่ให้ถูกผัง</p>
+      </div>
+      <div class="bg-slate-900/70 border border-slate-700 rounded-2xl p-6 hover:border-neon-green transition">
+        <h3 class="font-bold text-neon-green mb-2">2) จับคู่ขอบ (Edge Pairing)</h3>
+        <p class="text-sm text-slate-300 leading-relaxed">นำขอบสีเดียวกันมาไว้ซ้าย-ขวาของชั้นกลาง แล้ว "slice - ดีดออก - slice กลับ":</p>
+        <div class="mt-3 px-3 py-2 bg-slate-950 rounded-lg border border-slate-700 alg-code text-neon-green text-xs font-bold">Uw' (R U R' F R' F' R) Uw</div>
+        <p class="mt-2 text-xs text-slate-500">สูตรในวงเล็บคือท่าดีดคู่ที่ต่อแล้วขึ้นชั้นบน โดยไม่พัง center</p>
+      </div>
+      <div class="bg-slate-900/70 border border-slate-700 rounded-2xl p-6 hover:border-neon-green transition">
+        <h3 class="font-bold text-neon-green mb-2">3) แก้แบบ 3x3 + Parity</h3>
+        <p class="text-sm text-slate-300 leading-relaxed">จากนี้ใช้ทุกสูตรของข้อ 03 ได้เลย — แต่ 4x4 มีเคสพิเศษที่ 3x3 ไม่มี 2 เคส (Parity) ดูกล่องล่าง</p>
+      </div>
+    </div>
+    <div class="grid md:grid-cols-2 gap-5">
+      <div class="bg-slate-900/70 border border-neon-green/40 rounded-2xl p-6">
+        <h3 class="font-bold text-white mb-1">OLL Parity <span class="text-xs font-normal text-slate-400">— เหลือขอบชี้ฟ้าอยู่คู่เดียว (ปกติเป็นไปไม่ได้)</span></h3>
+        <p class="alg-code text-neon-green text-xs font-bold leading-relaxed">Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'</p>
+        <p class="mt-2 text-xs text-slate-500">ถือขอบคู่ที่พลิกไว้หน้าบน แล้วยิงยาวรอบเดียวจบ</p>
+      </div>
+      <div class="bg-slate-900/70 border border-neon-green/40 rounded-2xl p-6">
+        <h3 class="font-bold text-white mb-1">PLL Parity <span class="text-xs font-normal text-slate-400">— ขอบสลับกัน 2 คู่ตรงข้าม (ปกติเป็นไปไม่ได้)</span></h3>
+        <p class="alg-code text-neon-green text-xs font-bold leading-relaxed">2R2 U2 2R2 Uw2 2R2 Uw2</p>
+        <p class="mt-2 text-xs text-slate-500">เจอตอน PLL แล้วเคสไม่ตรงกับตาราง 21 เคส — ทำสูตรนี้ก่อนแล้วค่อย PLL ต่อ</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pyraminx -->
+  <div id="pz-pyra" class="hidden space-y-5">
+    <p class="text-sm text-slate-300">Pyraminx ง่ายกว่าที่เห็น — ชิ้นที่ต้องแก้จริงมีแค่ <span class="text-white font-semibold">ขอบ 6 ชิ้น</span> (ยอด 4 อันกับ center หมุนแก้ได้ทันทีโดยไม่กระทบใคร) · สัญลักษณ์: <span class="alg-code text-neon-yellow">R / L / U</span> = หมุนก้อนรอบแกนยอดนั้น 120° ตามเข็ม, <span class="alg-code text-neon-yellow">'</span> = ทวนเข็ม</p>
+    <div class="grid md:grid-cols-3 gap-5">
+      <div class="bg-slate-900/70 border border-slate-700 rounded-2xl p-6 hover:border-neon-yellow transition">
+        <h3 class="font-bold text-neon-yellow mb-2">1) ยอด + Centers</h3>
+        <p class="text-sm text-slate-300 leading-relaxed">หมุนยอดทั้ง 4 ให้สีตรงกับ center ข้างใต้ (ฟรี ไม่กระทบชิ้นอื่น) จากนั้นเลือกสีฐาน (เช่นเหลือง) คว่ำลงล่าง แล้วหมุนแกนใหญ่ให้ centers ทุกหน้าตรงสีกัน</p>
+      </div>
+      <div class="bg-slate-900/70 border border-slate-700 rounded-2xl p-6 hover:border-neon-yellow transition">
+        <h3 class="font-bold text-neon-yellow mb-2">2) ขอบชั้นล่าง 3 ชิ้น</h3>
+        <p class="text-sm text-slate-300 leading-relaxed">ใส่ขอบของสีฐานทีละชิ้นแบบ intuitive — เอาขอบมาไว้ชั้นบนก่อน หันสีให้ถูกฝั่ง แล้วหมุนลงช่อง ลองเองได้ไม่เกิน 2-3 ท่าต่อชิ้น</p>
+      </div>
+      <div class="bg-slate-900/70 border border-slate-700 rounded-2xl p-6 hover:border-neon-yellow transition">
+        <h3 class="font-bold text-neon-yellow mb-2">3) ขอบ 3 ชิ้นสุดท้าย</h3>
+        <p class="text-sm text-slate-300 leading-relaxed mb-3">เหลือแค่ 3 เคส (ถือหน้าเสร็จแล้วคว่ำลง):</p>
+        <div class="space-y-2 text-xs">
+          <div class="px-3 py-2 bg-slate-950 rounded-lg border border-slate-700"><span class="text-slate-400">วน 3 ขอบตามเข็ม:</span> <span class="alg-code text-neon-yellow font-bold">R U' R' U' R U' R'</span></div>
+          <div class="px-3 py-2 bg-slate-950 rounded-lg border border-slate-700"><span class="text-slate-400">วน 3 ขอบทวนเข็ม:</span> <span class="alg-code text-neon-yellow font-bold">R U R' U R U R'</span></div>
+          <div class="px-3 py-2 bg-slate-950 rounded-lg border border-slate-700"><span class="text-slate-400">พลิก 2 ขอบ:</span> <span class="alg-code text-neon-yellow font-bold">L R' L' R U' R U R'</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Megaminx -->
+  <div id="pz-mega" class="hidden space-y-5">
+    <p class="text-sm text-slate-300">Megaminx = 3x3 ฉบับ 12 หน้า — ทุกอย่างคือหลักการเดิมแค่ยาวขึ้น · สัญลักษณ์เพิ่ม: <span class="alg-code text-neon-pink">U2 / U3</span> = หมุนหน้าบน 2 / 3 ช่อง (หน้า 5 เหลี่ยม 1 ช่อง = 72°)</p>
+    <div class="grid md:grid-cols-2 gap-5">
+      <div class="bg-slate-900/70 border border-slate-700 rounded-2xl p-6 hover:border-neon-pink transition">
+        <h3 class="font-bold text-neon-pink mb-2">1) ครึ่งล่างทั้งหมด (เหมือน 3x3)</h3>
+        <p class="text-sm text-slate-300 leading-relaxed">ดาวขาว (= Cross) → มุมชั้นแรกด้วย Sexy Move → ไล่ใส่ขอบทีละชั้นจนเหลือแค่ชั้นบนสุด สูตรใส่ขอบ:</p>
+        <div class="mt-3 grid grid-cols-2 gap-2 text-xs">
+          <div class="px-3 py-2 bg-slate-950 rounded-lg border border-slate-700"><span class="text-slate-400 block mb-0.5">ใส่ทางซ้าย</span><span class="alg-code text-neon-pink font-bold">F' R' F2' R F</span></div>
+          <div class="px-3 py-2 bg-slate-950 rounded-lg border border-slate-700"><span class="text-slate-400 block mb-0.5">ใส่ทางขวา</span><span class="alg-code text-neon-pink font-bold">F L F2 L' F'</span></div>
+        </div>
+      </div>
+      <div class="bg-slate-900/70 border border-slate-700 rounded-2xl p-6 hover:border-neon-pink transition">
+        <h3 class="font-bold text-neon-pink mb-2">2) ดาวชั้นบน (EO)</h3>
+        <p class="text-sm text-slate-300 leading-relaxed">ทำขอบชั้นบนให้หงายสีบนขึ้นครบเป็นรูปดาว — สูตรเดียวกับ Yellow Cross ของ 3x3:</p>
+        <div class="mt-3 grid grid-cols-2 gap-2 text-xs">
+          <div class="px-3 py-2 bg-slate-950 rounded-lg border border-slate-700"><span class="text-slate-400 block mb-0.5">2 ขอบติดกัน</span><span class="alg-code text-neon-pink font-bold">F U R U' R' F'</span></div>
+          <div class="px-3 py-2 bg-slate-950 rounded-lg border border-slate-700"><span class="text-slate-400 block mb-0.5">2 ขอบแบบเส้น</span><span class="alg-code text-neon-pink font-bold">F R U R' U' F'</span></div>
+        </div>
+      </div>
+      <div class="bg-slate-900/70 border border-slate-700 rounded-2xl p-6 hover:border-neon-pink transition">
+        <h3 class="font-bold text-neon-pink mb-2">3) จัดตำแหน่งขอบ (EP)</h3>
+        <p class="text-sm text-slate-300 leading-relaxed">วนขอบ 3 ชิ้น (ชิ้นที่ถูกแล้วหันไปด้านหลัง):</p>
+        <div class="mt-3 space-y-2 text-xs">
+          <div class="px-3 py-2 bg-slate-950 rounded-lg border border-slate-700"><span class="text-slate-400">ตามเข็ม:</span> <span class="alg-code text-neon-pink font-bold">R U R' U R U3 R' U</span></div>
+          <div class="px-3 py-2 bg-slate-950 rounded-lg border border-slate-700"><span class="text-slate-400">ทวนเข็ม:</span> <span class="alg-code text-neon-pink font-bold">U' R U2 R' U' R U' R'</span></div>
+        </div>
+      </div>
+      <div class="bg-slate-900/70 border border-slate-700 rounded-2xl p-6 hover:border-neon-pink transition">
+        <h3 class="font-bold text-neon-pink mb-2">4) มุมชั้นบน (CP + CO)</h3>
+        <p class="text-sm text-slate-300 leading-relaxed">วางมุมให้ถูกตำแหน่งก่อน แล้วบิดให้ถูกด้านด้วย <span class="alg-code text-neon-pink">R' D' R D</span> ซ้ำ ๆ เหมือน 3x3 เป๊ะ</p>
+        <div class="mt-3 space-y-2 text-xs">
+          <div class="px-3 py-2 bg-slate-950 rounded-lg border border-slate-700"><span class="text-slate-400">วนมุมตามเข็ม:</span> <span class="alg-code text-neon-pink font-bold">L' U2 R U2' L U2 R' U2'</span></div>
+          <div class="px-3 py-2 bg-slate-950 rounded-lg border border-slate-700"><span class="text-slate-400">วนมุมทวนเข็ม:</span> <span class="alg-code text-neon-pink font-bold">R U2' L' U2 R' U2' L U2</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ===================== PRO TIPS ===================== -->
 <section id="tips" class="max-w-7xl mx-auto px-4 py-12">
-  <h2 class="text-2xl md:text-3xl font-bold text-white mb-2"><span class="text-neon-violet">05.</span> Pro Competition Tips</h2>
+  <h2 class="text-2xl md:text-3xl font-bold text-white mb-2"><span class="text-neon-violet">06.</span> Pro Competition Tips</h2>
   <p class="text-slate-400 mb-8">เทคนิคจากสนามแข่งจริงที่แยกนัก Sub-20 ออกจากนัก Sub-10</p>
   <div class="grid md:grid-cols-3 gap-6">
     <div class="bg-slate-900/70 border border-slate-700 rounded-2xl p-6 hover:border-neon-cyan hover:shadow-glow-cyan transition">
@@ -389,7 +533,7 @@ tailwind.config = {
 </section>
 
 <footer class="border-t border-slate-800 py-8 text-center text-sm text-slate-500">
-  <p class="font-orbitron">SPEEDCUBE<span class="text-neon-cyan">PRO</span> — 3x3 Master & CFOP Guide</p>
+  <p class="font-orbitron">SPEEDCUBE<span class="text-neon-cyan">PRO</span> — Multi-Puzzle Master & CFOP Guide</p>
   <p class="mt-1">ฝึกทุกวัน แล้ว Sub-20 จะมาหาคุณเอง 🧩</p>
 </footer>
 
@@ -1207,6 +1351,16 @@ document.getElementById('menuBtn').addEventListener('click', () => {
 document.querySelectorAll('#mobileMenu a').forEach(a =>
   a.addEventListener('click', () => document.getElementById('mobileMenu').classList.add('hidden')));
 
+const PUZZLES = ['2x2', '4x4', 'pyra', 'mega'];
+const PUZZLE_ACCENT = { '2x2': 'bg-neon-cyan', '4x4': 'bg-neon-green', pyra: 'bg-neon-yellow', mega: 'bg-neon-pink' };
+function switchPuzzle(p) {
+  PUZZLES.forEach(k => {
+    document.getElementById('pz-' + k).classList.toggle('hidden', k !== p);
+    document.getElementById('pzBtn-' + k).className = 'flex-1 py-2.5 px-3 rounded-xl font-bold text-sm transition ' +
+      (k === p ? PUZZLE_ACCENT[k] + ' text-slate-950' : 'text-slate-400 hover:text-white');
+  });
+}
+
 function switchTab(tab) {
   const isBeg = tab === 'beginner';
   document.getElementById('tab-beginner').classList.toggle('hidden', !isBeg);
@@ -1477,6 +1631,7 @@ renderF2L();
 renderOLL();
 renderPLL();
 switchTab('beginner');
+switchPuzzle('2x2');
 newScramble();
 </script>
 </body>

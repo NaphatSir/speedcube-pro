@@ -1,0 +1,64 @@
+import { canonicalSolved, caseState, applyMove, tokenize, CUBE_FACES, ollDiagramSVG, pllDiagramSVG, f2lMiniState, begGoalState } from '../lib/cube.mjs';
+import { OLL_CASES, PLL_CASES, OCLL_SHORTCUTS, F2L_CASES, F2L_ADV_CASES, BEGINNER_STEPS, PBL_CASES, CFOP_DEMO } from '../lib/data.mjs';
+
+let fails = 0;
+const assert = (cond, msg) => { console.log((cond ? 'PASS' : 'FAIL') + ': ' + msg); if (!cond) fails++; };
+const isSolved = st => CUBE_FACES.every(f => st[f].every(c => c === st[f][4]));
+
+// กรอบมาตรฐาน
+const s = canonicalSolved();
+assert(s.U[4] === 'y' && s.D[4] === 'w' && s.F[4] === 'g' && s.R[4] === 'o' && s.L[4] === 'r', 'canonical: yellow up, white down, green front');
+
+// ทุกสูตร 3x3 ตั้งเคสแล้วเล่นจบต้อง solved (OLL/PLL/OCLL) หรือ U เต็มเหลือง (OCLL)
+for (const list of [OLL_CASES, PLL_CASES, OCLL_SHORTCUTS]) {
+  for (const c of list) {
+    const st = caseState(c.alg);
+    tokenize(c.alg).forEach(t => applyMove(st, t));
+    assert(isSolved(st), `${c.name}: setup + replay solves`);
+  }
+}
+
+// F2L: เล่นจบต้อง solved
+for (const c of [...F2L_CASES, ...F2L_ADV_CASES]) {
+  const st = caseState(c.alg);
+  tokenize(c.alg).forEach(t => applyMove(st, t));
+  assert(isSolved(st), `F2L ${c.name}: solves`);
+}
+
+// CFOP demo ต่อกันทั้ง 4 เฟสจบ solved
+{
+  const full = CFOP_DEMO.map(p => p.alg).join(' ');
+  const st = caseState(full);
+  tokenize(full).forEach(t => applyMove(st, t));
+  assert(isSolved(st), 'CFOP demo: full solve');
+}
+
+// Diagram builders คืน SVG
+assert(ollDiagramSVG(OLL_CASES[3].alg).startsWith('<svg'), 'ollDiagramSVG renders');
+assert(pllDiagramSVG(PLL_CASES[7].alg).includes('<line'), 'pllDiagramSVG has arrows');
+assert(f2lMiniState(F2L_CASES[0].alg).U.every((c, i) => i === 4 || c !== 'y'), 'f2lMiniState grays yellow layer');
+assert(begGoalState(2).D.every(c => c === 'w'), 'begGoalState: white cross bottom');
+assert(begGoalState(5).U.every(c => c === 'y'), 'begGoalState: yellow top step5');
+
+// 2x2 PBL: orientation ไม่พัง + ชนิดการสลับถูกต้อง (ดูเฉพาะมุม)
+import { cubieStickers, stickerCoord } from '../lib/cube.mjs';
+const cs = cubieStickers();
+const cornerKeys = Object.keys(cs).filter(k => k.split(',').every(v => Math.abs(+v) === 1));
+const expected = [['adj', 'solved'], ['diag', 'solved'], ['adj', 'adj'], ['diag', 'diag'], ['diag', 'adj']];
+PBL_CASES.forEach((c, idx) => {
+  const solved = canonicalSolved(), st = canonicalSolved();
+  tokenize(c.alg).forEach(t => applyMove(st, t));
+  const colorSet = (state, k) => cs[k].map(([f, i]) => state[f][i]).sort().join('');
+  const home = {}; cornerKeys.forEach(k => home[colorSet(solved, k)] = k);
+  const ori = ['U', 'D'].every(f => [0, 2, 6, 8].every(i => st[f][i] === solved[f][4]));
+  const perm = y => {
+    const mv = cornerKeys.filter(k => k.split(',')[1] == y && home[colorSet(st, k)] !== k);
+    if (!mv.length) return 'solved';
+    if (mv.length === 2) { const [a, b] = mv.map(k => k.split(',').map(Number)); return (a[0] !== b[0] && a[2] !== b[2]) ? 'diag' : 'adj'; }
+    return 'cycle';
+  };
+  assert(ori && perm(1) === expected[idx][0] && perm(-1) === expected[idx][1], `2x2 PBL "${c.name}"`);
+});
+
+console.log(fails === 0 ? '\nALL PASS' : `\n${fails} FAILURES`);
+process.exit(fails ? 1 : 0);

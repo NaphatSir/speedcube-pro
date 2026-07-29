@@ -1,0 +1,73 @@
+"use client";
+
+import Link from "next/link";
+import Image from "next/image";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+
+export const TABS = [
+  { href: "/2x2", label: "2x2" },
+  { href: "/3x3", label: "3x3" },
+  { href: "/4x4", label: "4x4" },
+  { href: "/pyraminx", label: "Pyraminx" },
+  { href: "/megaminx", label: "Megaminx" },
+];
+
+export const LAST_TAB_KEY = "sc:last-tab";
+
+export default function Nav() {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+
+  // จำแท็บ (route) ล่าสุดที่เปิด — หน้าแรกจะพากลับมาที่นี่
+  useEffect(() => {
+    if (TABS.some(t => pathname === t.href || pathname.startsWith(t.href + "/"))) {
+      try { localStorage.setItem(LAST_TAB_KEY, pathname); } catch {}
+    }
+    setOpen(false);
+  }, [pathname]);
+
+  const isActive = href => pathname === href || pathname.startsWith(href + "/");
+
+  return (
+    <header className="sticky top-0 z-50 bg-slate-950/90 backdrop-blur border-b border-slate-800">
+      <nav className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+        <Link href="/" className="flex items-center gap-2.5 shrink-0">
+          <Image src="/logo.png" alt="SpeedcubePro Logo" width={40} height={40}
+            className="rounded-lg border border-cyan-500/30" />
+          <span className="font-orbitron font-bold text-white text-lg tracking-wide">
+            Speedcube<span className="text-neon-cyan">Pro</span>
+          </span>
+        </Link>
+        <ul className="hidden md:flex items-center gap-1 text-sm">
+          {TABS.map(t => (
+            <li key={t.href}>
+              <Link href={t.href}
+                className={`px-3.5 py-2 rounded-lg font-semibold transition ${
+                  isActive(t.href)
+                    ? "bg-neon-cyan/15 text-neon-cyan border border-neon-cyan/50"
+                    : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                }`}>
+                {t.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <button onClick={() => setOpen(v => !v)} aria-label="เมนู"
+          className="md:hidden px-3 py-2 rounded-lg border border-slate-700 text-slate-300">☰</button>
+      </nav>
+      {open && (
+        <ul className="md:hidden flex flex-col px-4 pb-3 gap-1 text-sm bg-slate-950/95">
+          {TABS.map(t => (
+            <li key={t.href}>
+              <Link href={t.href}
+                className={`block px-3 py-2 rounded-lg ${isActive(t.href) ? "text-neon-cyan bg-slate-800" : "hover:bg-slate-800"}`}>
+                {t.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </header>
+  );
+}

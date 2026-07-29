@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+@theme {
+  --font-kanit: var(--font-kanit), sans-serif;
+  --font-orbitron: var(--font-orbitron), monospace;
+  --color-neon-cyan: #22d3ee;
+  --color-neon-yellow: #facc15;
+  --color-neon-green: #4ade80;
+  --color-neon-pink: #f472b6;
+  --color-neon-violet: #a78bfa;
+  --shadow-glow-cyan: 0 0 20px rgba(34, 211, 238, 0.35);
+  --shadow-glow-green: 0 0 20px rgba(74, 222, 128, 0.35);
+  --shadow-glow-yellow: 0 0 20px rgba(250, 204, 21, 0.35);
+}
+
+body {
+  font-family: var(--font-kanit), sans-serif;
+  background-color: #020617;
+  color: #cbd5e1;
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+.alg-code {
+  font-family: var(--font-orbitron), monospace;
+  letter-spacing: 0.05em;
+}
+
+.neon-text-yellow { text-shadow: 0 0 14px rgba(250, 204, 21, 0.6); }
+.neon-text-cyan { text-shadow: 0 0 14px rgba(34, 211, 238, 0.6); }
+
+/* mini 3D cube (การ์ดสูตร) */
+.cube-scene { display: flex; align-items: center; justify-content: center; perspective: 900px; }
+.cube { position: relative; transform-style: preserve-3d; transform: rotateX(-30deg) rotateY(-40deg); }
+.pface { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4%; padding: 3%; background: #020617; border-radius: 8px; }
+.cube-face { position: absolute; inset: 0; }
+.face-F { transform: translateZ(var(--half)); }
+.face-B { transform: rotateY(180deg) translateZ(var(--half)); }
+.face-R { transform: rotateY(90deg) translateZ(var(--half)); }
+.face-L { transform: rotateY(-90deg) translateZ(var(--half)); }
+.face-U { transform: rotateX(90deg) translateZ(var(--half)); }
+.face-D { transform: rotateX(-90deg) translateZ(var(--half)); }
+.sticker { border-radius: 14%; }
+
+/* flashcard */
+.flip-card { perspective: 1000px; }
+.flip-inner { position: relative; width: 100%; height: 100%; transition: transform 0.5s; transform-style: preserve-3d; }
+.flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+.flip-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip-back { transform: rotateY(180deg); position: absolute; inset: 0; }
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #1e293b; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+
+twisty-player { width: 100%; height: 100%; }
