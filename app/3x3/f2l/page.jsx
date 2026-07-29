@@ -6,7 +6,7 @@ import { F2LBasicCards, F2LAdvSection } from "./F2LCards";
 export const metadata = {
   title: "สูตร F2L & Cross ระดับแข่ง — CFOP 3x3",
   description:
-    "รวมสูตร F2L (First 2 Layers) พื้นฐาน 6 เคส + ขั้นสูง 6 เคสไม่หมุนลูก พร้อมเทคนิค Cross ระดับแข่งจบใน 8 ท่า และตัวอย่างแก้ CFOP บน 3D Simulator",
+    "รวมสูตร F2L (First 2 Layers) พื้นฐาน 5 เคส + ขั้นสูง 6 เคสไม่หมุนลูก พร้อมเทคนิค Cross ระดับแข่งจบใน 8 ท่า และตัวอย่างแก้ CFOP บน 3D Simulator",
   alternates: { canonical: "/3x3/f2l" },
 };
 

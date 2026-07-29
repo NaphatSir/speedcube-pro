@@ -1,5 +1,5 @@
 import { canonicalSolved, caseState, applyMove, tokenize, CUBE_FACES, ollDiagramSVG, pllDiagramSVG, f2lMiniState, begGoalState } from '../lib/cube.mjs';
-import { OLL_CASES, PLL_CASES, OCLL_SHORTCUTS, F2L_CASES, F2L_ADV_CASES, BEGINNER_STEPS, PBL_CASES, CFOP_DEMO } from '../lib/data.mjs';
+import { OLL_CASES, OLL_FULL_CASES, PLL_CASES, OCLL_SHORTCUTS, F2L_CASES, F2L_ADV_CASES, BEGINNER_STEPS, PBL_CASES, CFOP_DEMO } from '../lib/data.mjs';
 
 let fails = 0;
 const assert = (cond, msg) => { console.log((cond ? 'PASS' : 'FAIL') + ': ' + msg); if (!cond) fails++; };
@@ -16,6 +16,32 @@ for (const list of [OLL_CASES, PLL_CASES, OCLL_SHORTCUTS]) {
     tokenize(c.alg).forEach(t => applyMove(st, t));
     assert(isSolved(st), `${c.name}: setup + replay solves`);
   }
+}
+
+// OLL เต็ม 57: (1) เคสต้องไม่แตะสองชั้นล่าง = สูตรเป็น last-layer แท้ (จับ typo ได้เพราะสูตรพิมพ์ผิดแทบทั้งหมดจะพังชั้นล่าง)
+//              (2) ทั้ง 57 เคสไม่ซ้ำกันแม้หมุน U (จับสูตรสลับเบอร์/ซ้ำ)
+{
+  const f2lIntact = st => st.D.every(c => c === st.D[4]) &&
+    ['F', 'R', 'B', 'L'].every(f => [3, 4, 5, 6, 7, 8].every(i => st[f][i] === st[f][4]));
+  const sigs = new Set();
+  let ok = true, dup = false;
+  for (const c of OLL_FULL_CASES) {
+    const st = caseState(c.alg);
+    if (!f2lIntact(st)) { console.log('  พังชั้นล่าง:', c.name, c.alg); ok = false; }
+    // ลายเซ็นเคสแบบ canonical เหนือ AUF: เลือก string ที่น้อยสุดจาก 4 มุมหมุน
+    const variants = [];
+    for (const pre of ['', 'U', 'U2', "U'"]) {
+      const v = caseState(c.alg);
+      if (pre) applyMove(v, pre);
+      variants.push(JSON.stringify(v.U) + JSON.stringify([v.F.slice(0, 3), v.R.slice(0, 3), v.B.slice(0, 3), v.L.slice(0, 3)]));
+    }
+    const sig = variants.sort()[0];
+    if (sigs.has(sig)) { console.log('  เคสซ้ำ:', c.name); dup = true; }
+    sigs.add(sig);
+  }
+  assert(ok, 'OLL 57: ทุกสูตรไม่แตะสองชั้นล่าง (last-layer แท้)');
+  assert(!dup && sigs.size === OLL_FULL_CASES.length && OLL_FULL_CASES.length === 57,
+    `OLL 57: ครบ ${OLL_FULL_CASES.length}/57 เคส ไม่ซ้ำกันแม้หมุน U`);
 }
 
 // F2L: เล่นจบต้อง solved

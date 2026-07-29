@@ -43,7 +43,7 @@ export default function CaseBrowser({ cases, kind = "oll", accent = "yellow" }) 
       </div>
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         {list.map(c => {
-          const cc = COLOR_CLASS[CAT_COLORS[c.cat]];
+          const cc = COLOR_CLASS[CAT_COLORS[c.cat]] || COLOR_CLASS.yellow;
           const showing3d = open3d === c.name;
           return (
             <div key={c.name}
