@@ -11,6 +11,9 @@ export const TABS = [
   { href: "/4x4", label: "4x4" },
   { href: "/pyraminx", label: "Pyraminx" },
   { href: "/megaminx", label: "Megaminx" },
+  { href: "/skewb", label: "Skewb" },
+  { href: "/square1", label: "Square-1" },
+  { href: "/clock", label: "Clock" },
 ];
 
 export const LAST_TAB_KEY = "sc:last-tab";
@@ -43,11 +46,11 @@ export default function Nav() {
             Speedcube<span className="text-neon-cyan">Pro</span>
           </span>
         </Link>
-        <ul className="hidden md:flex items-center gap-1 text-sm">
+        <ul className="hidden lg:flex items-center gap-1 text-sm">
           {TABS.map(t => (
             <li key={t.href}>
               <Link href={t.href}
-                className={`px-3.5 py-2 rounded-lg font-semibold transition ${
+                className={`px-3 py-2 rounded-lg font-semibold transition ${
                   isActive(t.href)
                     ? "bg-neon-cyan/15 text-neon-cyan border border-neon-cyan/50"
                     : "text-slate-300 hover:bg-slate-800 hover:text-white"
@@ -58,10 +61,10 @@ export default function Nav() {
           ))}
         </ul>
         <button onClick={() => setOpen(v => !v)} aria-label="เมนู"
-          className="md:hidden px-3 py-2 rounded-lg border border-slate-700 text-slate-300">☰</button>
+          className="lg:hidden px-3 py-2 rounded-lg border border-slate-700 text-slate-300">☰</button>
       </nav>
       {open && (
-        <ul className="md:hidden flex flex-col px-4 pb-3 gap-1 text-sm bg-slate-950/95">
+        <ul className="lg:hidden flex flex-col px-4 pb-3 gap-1 text-sm bg-slate-950/95">
           {TABS.map(t => (
             <li key={t.href}>
               <Link href={t.href}

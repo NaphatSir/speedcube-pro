@@ -1,7 +1,7 @@
 import { SITE_URL } from "@/lib/site.mjs";
 
 export default function sitemap() {
-  const routes = ["", "/2x2", "/3x3", "/3x3/f2l", "/3x3/oll", "/3x3/pll", "/4x4", "/pyraminx", "/megaminx"];
+  const routes = ["", "/2x2", "/3x3", "/3x3/f2l", "/3x3/oll", "/3x3/pll", "/4x4", "/pyraminx", "/megaminx", "/skewb", "/square1", "/clock"];
   return routes.map(r => ({
     url: `${SITE_URL}${r}`,
     lastModified: new Date(),

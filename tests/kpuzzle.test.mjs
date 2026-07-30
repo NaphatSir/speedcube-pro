@@ -2,7 +2,10 @@
    หลักการ: apply สูตรลง solved state แล้วดู orbit ไหนขยับบ้าง ต้องตรงกับที่สูตรอ้างว่าทำ */
 import { puzzles } from "cubing/puzzles";
 import { Alg } from "cubing/alg";
-import { PARITY_4X4, PYRAMINX_L3E, MEGAMINX_ALGS, BEGINNER_STEPS } from "../lib/data.mjs";
+import {
+  PARITY_4X4, PYRAMINX_L3E, MEGAMINX_ALGS, BEGINNER_STEPS,
+  SKEWB_CORNER_CASES, SKEWB_CENTER_ALGS, SQ1_ALGS, CLOCK_DEMO,
+} from "../lib/data.mjs";
 
 let fails = 0;
 const assert = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + ": " + msg); if (!cond) fails++; };
@@ -121,6 +124,123 @@ for (const c of PYRAMINX_L3E) {
     assert(d.CENTERS.oriChanged === 0 && d.EDGES.permMoved <= 5 && d.CORNERS.permMoved <= 5,
       `megaminx ${name}: insert เฉพาะจุด ไม่บิด center  [${fmt(d)}]`);
   }
+}
+
+/* ---------- Skewb ---------- */
+// วิธีของเรา: หน้าเหลือง (center index 2 + มุม 2,4,5,7) คว่ำล่าง — ทุกสูตรห้ามแตะหน้าเหลือง
+{
+  const kp = await kpz("skewb");
+  const solved = kp.defaultPattern();
+  const YELLOW_CORNERS = [2, 4, 5, 7];
+  const DIAG_PAIRS = ["0,1", "3,6"]; // คู่ทแยงของหน้าบน (0=FL 1=BR 3=FR 6=BL)
+  for (const c of SKEWB_CORNER_CASES) {
+    const d = await analyze("skewb", c.alg);
+    const twistedPair = d.CORNERS.moved.sort((a, b) => a - b).join(",");
+    const yellowSafe = YELLOW_CORNERS.every(i => !d.CORNERS.moved.includes(i)) && !d.CENTERS.moved.includes(2);
+    assert(d.CORNERS.permMoved === 0 && DIAG_PAIRS.includes(twistedPair) && yellowSafe,
+      `skewb "${c.name}": บิดคู่ทแยง [${twistedPair}] เท่านั้น หน้าเหลืองคงเดิม  [${fmt(d)}]`);
+  }
+  for (const c of SKEWB_CENTER_ALGS) {
+    const d = await analyze("skewb", c.alg);
+    assert(d.CORNERS.permMoved === 0 && d.CORNERS.oriChanged === 0 && d.CENTERS.permMoved === 3 && !d.CENTERS.moved.includes(2),
+      `skewb "${c.name}": 3-cycle centers เพียว ๆ มุมทั้ง 8 ไม่ขยับ  [${fmt(d)}]`);
+  }
+  // สูตรวนข้างสองตัวต้องเป็น inverse กันจริง (ทำต่อกัน = เหมือนไม่ทำอะไร)
+  const both = solved.applyAlg(new Alg(`${SKEWB_CENTER_ALGS[0].alg} ${SKEWB_CENTER_ALGS[1].alg}`));
+  assert(JSON.stringify(both.patternData) === JSON.stringify(solved.patternData),
+    "skewb: สูตรวนข้างตามเข็ม/ทวนเข็ม เป็น inverse ของกันจริง");
+}
+
+/* ---------- Square-1 ---------- */
+// เช็คสองชั้น: (1) slash ทุกจังหวะถูกกติกา (ไม่ตัดผ่ามุม) (2) effect ตรงคำอธิบายบนหน้าเว็บ
+{
+  const kp = await kpz("square1");
+  const solved = kp.defaultPattern();
+  // คู่ครึ่งมุม (piece id เรียงตามวงแหวน) + รอยต่อที่ slash ตัด
+  const CORNER_PAIRS = new Set(["0,1", "3,4", "6,7", "9,10", "13,14", "16,17", "19,20", "22,23"]);
+  const BOUNDARIES = [[5, 6], [11, 0], [17, 18], [23, 12]];
+  function slashCheck(algStr) {
+    const tokens = algStr.match(/\(\s*-?\d+\s*,\s*-?\d+\s*\)|\//g);
+    let pat = solved;
+    for (const t of tokens) {
+      if (t === "/") {
+        const p = pat.patternData.WEDGES.pieces;
+        for (const [a, b] of BOUNDARIES) if (CORNER_PAIRS.has(`${p[a]},${p[b]}`)) return false;
+        pat = pat.applyAlg(new Alg("/"));
+      } else {
+        const [x, y] = t.replace(/[()\s]/g, "").split(",").map(Number);
+        if (x) pat = pat.applyAlg(new Alg(`(${x},0)`));
+        if (y) pat = pat.applyAlg(new Alg(`(0,${y})`));
+      }
+    }
+    return pat;
+  }
+  const effects = {};
+  for (const [name, alg] of Object.entries(SQ1_ALGS)) {
+    const pat = slashCheck(alg);
+    assert(pat !== false, `square1 ${name}: slash ทุกจังหวะถูกกติกา ไม่ตัดผ่ามุม`);
+    if (pat) {
+      const p = pat.patternData.WEDGES.pieces;
+      effects[name] = { moved: [...Array(24).keys()].filter(i => p[i] !== i), pieces: p, eq: pat.patternData.EQUATOR };
+    }
+  }
+  // parity: สลับขอบบนคู่ตรงข้าม (slot 5,11) ล้วน ๆ
+  assert(effects.parity && effects.parity.moved.join(",") === "5,11",
+    `square1 parity: สลับขอบบน 2 ตัวตรงข้ามเท่านั้น  [ขยับ: ${effects.parity?.moved}]`);
+  // edgesPermute: สลับขอบบนคู่ (5,8) + ขอบล่างคู่ (15,18) พร้อมกัน
+  assert(effects.edgesPermute && effects.edgesPermute.moved.join(",") === "5,8,15,18",
+    `square1 edgesPermute: สลับขอบบนคู่+ล่างคู่  [ขยับ: ${effects.edgesPermute?.moved}]`);
+  // middleFix: ชั้นบนหมุน 180° (slot 0-11 เลื่อน 6) + ชั้นกลางพลิก — ชั้นล่างห้ามขยับ
+  const mf = effects.middleFix;
+  const topRotated = mf && [...Array(12).keys()].every(i => mf.pieces[i] === (i + 6) % 12);
+  const bottomStill = mf && [...Array(12).keys()].every(i => mf.pieces[12 + i] === 12 + i);
+  assert(topRotated && bottomStill && mf.eq.orientation.join(",") !== "0,0",
+    "square1 middleFix: พลิกชั้นกลาง + ชั้นบนหมุน 180° ชั้นล่างนิ่ง");
+}
+
+/* ---------- Clock ---------- */
+// พิสูจน์วิธีทั้งกระบวนการ: solver ตามขั้นบนหน้าเว็บ ต้องแก้ scramble สุ่มได้ 100%
+{
+  const kp = await kpz("clock");
+  const solved = kp.defaultPattern();
+  const turn = (name, k) => { k = ((k % 12) + 12) % 12; if (!k) return ""; return k <= 6 ? `${name}${k}+` : `${name}${12 - k}-`; };
+  function solveMethod(pat) {
+    const moves = [];
+    const apply = m => { if (m) { pat = pat.applyAlg(new Alg(m)); moves.push(m); } };
+    const v = () => pat.patternData.DIALS.orientation.map(x => ((x % 12) + 12) % 12);
+    for (let side = 0; side < 2; side++) {
+      let s = v(); apply(turn("UL", s[5] - s[4]));
+      s = v(); apply(turn("UR", s[7] - s[4]));
+      s = v(); apply(turn("DR", s[3] - s[4]));
+      s = v(); apply(turn("D", s[1] - s[4]));
+      s = v(); apply(turn("ALL", 0 - s[4]));
+      if (side === 0) apply("y2");
+    }
+    // มุม: ULw = สามหมุดขึ้น (มุม DR นิ่ง) ฯลฯ — ชื่อ dial ที่หมุน ไม่ใช่มุมที่นิ่ง
+    const W = { 8: "ULw", 6: "URw", 2: "DLw", 0: "DRw" };
+    for (const c of [0, 2, 6, 8]) {
+      const s = v(); if (!s[c]) continue;
+      apply(turn(W[c], s[c]));
+      const s2 = v(); apply(turn("ALL", 0 - s2[4]));
+    }
+    return v().every(x => x === 0);
+  }
+  let rngState = 424242;
+  const rnd = n => { rngState = (rngState * 1103515245 + 12345) & 0x7fffffff; return rngState % n; };
+  const SCR = ["UR", "DR", "DL", "UL", "U", "R", "D", "L", "ALL"];
+  let ok = 0;
+  const N = 50;
+  for (let t = 0; t < N; t++) {
+    const scramble = [
+      ...SCR.map(m => turn(m, rnd(12))), "y2", ...SCR.map(m => turn(m, rnd(12))),
+    ].filter(Boolean).join(" ");
+    if (solveMethod(solved.applyAlg(new Alg(scramble)))) ok++;
+  }
+  assert(ok === N, `clock: วิธี cross→cross→มุม แก้ scramble สุ่มสำเร็จ ${ok}/${N}`);
+  // ตัวอย่างบนหน้าเว็บ: scramble + solution ต้องจบที่ solved จริง
+  const demo = solved.applyAlg(new Alg(`${CLOCK_DEMO.scramble} ${CLOCK_DEMO.solution}`));
+  const demoSolved = demo.patternData.DIALS.orientation.every(x => ((x % 12) + 12) % 12 === 0);
+  assert(demoSolved, "clock: ตัวอย่างเดโม่ scramble+solution จบที่ solved");
 }
 
 console.log(fails === 0 ? "\nALL PASS" : `\n${fails} FAILURES`);

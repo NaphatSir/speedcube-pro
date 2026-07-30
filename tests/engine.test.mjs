@@ -1,5 +1,5 @@
-import { canonicalSolved, caseState, applyMove, tokenize, CUBE_FACES, ollDiagramSVG, pllDiagramSVG, f2lMiniState, begGoalState } from '../lib/cube.mjs';
-import { OLL_CASES, OLL_FULL_CASES, PLL_CASES, OCLL_SHORTCUTS, F2L_CASES, F2L_ADV_CASES, BEGINNER_STEPS, PBL_CASES, CFOP_DEMO } from '../lib/data.mjs';
+import { canonicalSolved, caseState, applyMove, tokenize, CUBE_FACES, ollDiagramSVG, pllDiagramSVG, f2lMiniState, begGoalState, normalizeOrient, simSolvedCube } from '../lib/cube.mjs';
+import { OLL_CASES, OLL_FULL_CASES, PLL_CASES, OCLL_SHORTCUTS, F2L_CASES, F2L_ADV_CASES, F2L_FULL_CASES, BEGINNER_STEPS, PBL_CASES, CFOP_DEMO } from '../lib/data.mjs';
 
 let fails = 0;
 const assert = (cond, msg) => { console.log((cond ? 'PASS' : 'FAIL') + ': ' + msg); if (!cond) fails++; };
@@ -85,6 +85,46 @@ PBL_CASES.forEach((c, idx) => {
   };
   assert(ori && perm(1) === expected[idx][0] && perm(-1) === expected[idx][1], `2x2 PBL "${c.name}"`);
 });
+
+/* ---------- F2L Full 41 ---------- */
+// (1) เคสแตะเฉพาะชั้นบน + สล็อต FR — Cross และสล็อตอีก 3 ต้องสมบูรณ์
+// (2) ทำสูตรจากภาพเคสแล้วจบ solved จริง (เทียบหลัง normalize เฟรม — สูตรที่มี y/d จบแบบเฟรมหมุน)
+// (3) 41 เคสไม่ซ้ำกันเลย mod AUF
+{
+  const solved = simSolvedCube();
+  const eqState = (a, b) => CUBE_FACES.every(f => a[f].every((c, i) => c === b[f][i]));
+  const ALLOWED = new Set(['F5', 'F8', 'R3', 'R6', 'D2']); // sticker ของขอบ FR + มุม DFR
+  const sigs = new Map();
+  let locOK = 0, repOK = 0, dup = false;
+  for (const c of F2L_FULL_CASES) {
+    const st = caseState(c.alg);
+    let local = true;
+    for (const f of ['F', 'R', 'B', 'L', 'D']) {
+      for (let i = 0; i < 9; i++) {
+        if (f !== 'D' && i < 3) continue; // แถวบนสุดของหน้าข้าง = ชั้น U
+        if (ALLOWED.has(f + i)) continue;
+        if (st[f][i] !== solved[f][i]) local = false;
+      }
+    }
+    if (local) locOK++;
+    const rep = caseState(c.alg);
+    tokenize(c.alg).forEach(t => applyMove(rep, t));
+    normalizeOrient(rep);
+    if (eqState(rep, solved)) repOK++;
+    const variants = [];
+    for (const pre of ['', 'U', 'U2', "U'"]) {
+      const v = caseState(c.alg);
+      if (pre) applyMove(v, pre);
+      variants.push(JSON.stringify(v));
+    }
+    const sig = variants.sort()[0];
+    if (sigs.has(sig)) dup = `${c.name} ซ้ำกับ ${sigs.get(sig)}`;
+    sigs.set(sig, c.name);
+  }
+  assert(locOK === F2L_FULL_CASES.length, `F2L 41: ทุกเคสแตะเฉพาะชั้นบน+สล็อต FR (${locOK}/${F2L_FULL_CASES.length})`);
+  assert(repOK === F2L_FULL_CASES.length, `F2L 41: ทำสูตรจากเคสแล้วจบ solved จริง (${repOK}/${F2L_FULL_CASES.length})`);
+  assert(!dup && F2L_FULL_CASES.length === 41, `F2L 41: ครบ ${F2L_FULL_CASES.length}/41 เคส ไม่ซ้ำกัน mod AUF${dup ? ' — ' + dup : ''}`);
+}
 
 console.log(fails === 0 ? '\nALL PASS' : `\n${fails} FAILURES`);
 process.exit(fails ? 1 : 0);

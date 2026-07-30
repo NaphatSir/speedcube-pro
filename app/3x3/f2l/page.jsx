@@ -1,12 +1,12 @@
 import { CROSS_EXAMPLE, CFOP_DEMO } from "@/lib/data.mjs";
 import AlgCard from "@/components/AlgCard";
 import { TopColorPicker } from "@/components/TopColor";
-import { F2LBasicCards, F2LAdvSection } from "./F2LCards";
+import { F2LSwitch } from "./F2LCards";
 
 export const metadata = {
-  title: "สูตร F2L & Cross ระดับแข่ง — CFOP 3x3",
+  title: "สูตร F2L ครบ 41 เคส & Cross ระดับแข่ง — CFOP 3x3",
   description:
-    "รวมสูตร F2L (First 2 Layers) พื้นฐาน 5 เคส + ขั้นสูง 6 เคสไม่หมุนลูก พร้อมเทคนิค Cross ระดับแข่งจบใน 8 ท่า และตัวอย่างแก้ CFOP บน 3D Simulator",
+    "รวมสูตร F2L (First 2 Layers) ชุดเริ่มต้น 11 เคส + ชุดเต็มมาตรฐานครบ 41 เคส พร้อมเทคนิค Cross ระดับแข่งจบใน 8 ท่า และตัวอย่างแก้ CFOP บน 3D Simulator",
   alternates: { canonical: "/3x3/f2l" },
 };
 
@@ -63,8 +63,7 @@ export default function F2LPage() {
 
       <h2 className="text-xl font-bold text-neon-green mb-1">F2L — First 2 Layers</h2>
       <p className="text-sm text-slate-400 mb-4">จับคู่ Corner + Edge บนชั้นบน แล้วใส่ลงสล็อตพร้อมกันในขั้นตอนเดียว (แทนที่จะทำมุมกับขอบแยกกันแบบมือใหม่)</p>
-      <F2LBasicCards />
-      <F2LAdvSection />
+      <F2LSwitch />
     </div>
   );
 }

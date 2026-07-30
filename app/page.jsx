@@ -3,16 +3,19 @@ import HomeRedirect from "@/components/HomeRedirect";
 
 const PUZZLE_CARDS = [
   { slug: "2x2", emoji: "🎲", title: "2x2 Pocket", desc: "มุมล้วน ๆ — LBL จากสูตร 3x3 + Ortega PBL ครบ 5 เคส" },
-  { slug: "3x3", emoji: "🧩", title: "3x3 Classic", desc: "Beginner 7 Steps → CFOP ระดับแข่ง (F2L · OLL ครบ 57 · PLL ครบ 21 เคส)" },
+  { slug: "3x3", emoji: "🧩", title: "3x3 Classic", desc: "Beginner 7 Steps → CFOP ระดับแข่ง (F2L ครบ 41 · OLL ครบ 57 · PLL ครบ 21 เคส)" },
   { slug: "4x4", emoji: "🔷", title: "4x4 Revenge", desc: "Reduction: ประกอบ Center จับคู่ขอบ + สูตร Parity ทั้งสอง" },
   { slug: "pyraminx", emoji: "🔺", title: "Pyraminx", desc: "แก้จริงแค่ขอบ 6 ชิ้น — Last 3 Edges ครบทุกเคส" },
   { slug: "megaminx", emoji: "⭐", title: "Megaminx", desc: "3x3 ฉบับ 12 หน้า — ดาว, S2L และ Last Layer ทีละขั้น" },
+  { slug: "skewb", emoji: "💠", title: "Skewb", desc: "ลูกบาศก์หมุนเฉียง — หน้าแรก, มุมบน และ Centers ด้วยสูตรพิสูจน์แล้ว" },
+  { slug: "square1", emoji: "🌀", title: "Square-1", desc: "ลูกเปลี่ยนทรง — คืนทรงลูกบาศก์แล้วจัดมุม/ขอบทีละชั้น" },
+  { slug: "clock", emoji: "🕐", title: "Clock", desc: "นาฬิกา 18 เข็ม — วิธีแก้แบบเป็นระบบ ไม่ต้องจำเคส" },
 ];
 
 export const metadata = {
   title: "SpeedcubePro — สูตรเล่นรูบิคครบวงจร",
   description:
-    "คู่มือและสูตรเล่นรูบิคทุกประเภท — 3x3 ตั้งแต่ Beginner 7 ขั้นตอนถึง CFOP (F2L, OLL, PLL), 2x2 Ortega, 4x4 Parity, Pyraminx, Megaminx พร้อม 3D Simulator",
+    "คู่มือและสูตรเล่นรูบิคทุกประเภท — 3x3 ตั้งแต่ Beginner 7 ขั้นตอนถึง CFOP (F2L, OLL, PLL), 2x2 Ortega, 4x4 Parity, Pyraminx, Megaminx, Skewb, Square-1, Clock พร้อม 3D Simulator",
   alternates: { canonical: "/" },
 };
 
@@ -28,7 +31,7 @@ export default function Home() {
         </h1>
         <p className="mt-4 text-slate-400 max-w-2xl mx-auto">
           คู่มือสอนเล่นรูบิคครบทุกลูก ตั้งแต่ Beginner 7 Steps จนถึงสูตรแข่ง F2L / OLL / PLL
-          พร้อมสูตร 2x2 · 4x4 · Pyraminx · Megaminx — ทุกการ์ดสูตรกดดูท่าบนคิวบ์ 3D สมจริงได้ทันที
+          พร้อมสูตร 2x2 · 4x4 · Pyraminx · Megaminx · Skewb · Square-1 · Clock — ทุกการ์ดสูตรกดดูท่าบนคิวบ์ 3D สมจริงได้ทันที
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-4">
           <Link href="/3x3" className="px-6 py-3 rounded-xl bg-neon-green/10 border border-neon-green text-neon-green font-semibold hover:bg-neon-green hover:text-slate-950 transition">
