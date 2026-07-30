@@ -1,12 +1,13 @@
 import { ColorText } from "@/components/TopColor";
 import OllSwitch from "./OllSwitch";
+import { pageMeta } from "@/lib/site.mjs";
 
-export const metadata = {
+export const metadata = pageMeta({
   title: "สูตร OLL ครบ 57 เคส + ชุด 2-Look — 3x3",
   description:
     "รวมสูตร OLL ครบ 57 เคสระดับแข่ง จัดกลุ่มตามรูปทรง พร้อมชุด 2-Look 10 เคสสำหรับผู้เริ่มต้น แผนภาพมุมมองบนคำนวณจากเอนจินจริง โหมด Flashcard และ 3D Simulator",
-  alternates: { canonical: "/3x3/oll" },
-};
+  path: "/3x3/oll",
+});
 
 export default function OLLPage() {
   return (

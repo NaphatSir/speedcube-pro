@@ -1,5 +1,5 @@
 import { canonicalSolved, caseState, applyMove, tokenize, CUBE_FACES, ollDiagramSVG, pllDiagramSVG, f2lMiniState, begGoalState, normalizeOrient, simSolvedCube } from '../lib/cube.mjs';
-import { OLL_CASES, OLL_FULL_CASES, PLL_CASES, OCLL_SHORTCUTS, F2L_CASES, F2L_ADV_CASES, F2L_FULL_CASES, BEGINNER_STEPS, PBL_CASES, CFOP_DEMO } from '../lib/data.mjs';
+import { OLL_CASES, OLL_FULL_CASES, PLL_CASES, OCLL_SHORTCUTS, F2L_CASES, F2L_ADV_CASES, F2L_FULL_CASES, F2L_XTRA_CASES, BEGINNER_STEPS, PBL_CASES, CFOP_DEMO } from '../lib/data.mjs';
 
 let fails = 0;
 const assert = (cond, msg) => { console.log((cond ? 'PASS' : 'FAIL') + ': ' + msg); if (!cond) fails++; };
@@ -111,11 +111,17 @@ PBL_CASES.forEach((c, idx) => {
     tokenize(c.alg).forEach(t => applyMove(rep, t));
     normalizeOrient(rep);
     if (eqState(rep, solved)) repOK++;
+    // ลายเซ็นเคส = ตำแหน่ง+ทิศของมุม w-g-o กับขอบ g-o เท่านั้น (ชิ้น LL ที่ถูกดันมาคาสล็อตไม่ใช่ส่วนของเคส)
+    const casePieces = st => Object.values(cubieStickers())
+      .map(list => ({ list, colors: list.map(([f, i]) => st[f][i]).sort().join('') }))
+      .filter(x => x.colors === 'gow' || x.colors === 'go')
+      .map(x => x.list.map(([f, i]) => f + i + st[f][i]).sort().join(','))
+      .sort().join(' | ');
     const variants = [];
     for (const pre of ['', 'U', 'U2', "U'"]) {
       const v = caseState(c.alg);
       if (pre) applyMove(v, pre);
-      variants.push(JSON.stringify(v));
+      variants.push(casePieces(v));
     }
     const sig = variants.sort()[0];
     if (sigs.has(sig)) dup = `${c.name} ซ้ำกับ ${sigs.get(sig)}`;
@@ -124,6 +130,42 @@ PBL_CASES.forEach((c, idx) => {
   assert(locOK === F2L_FULL_CASES.length, `F2L 41: ทุกเคสแตะเฉพาะชั้นบน+สล็อต FR (${locOK}/${F2L_FULL_CASES.length})`);
   assert(repOK === F2L_FULL_CASES.length, `F2L 41: ทำสูตรจากเคสแล้วจบ solved จริง (${repOK}/${F2L_FULL_CASES.length})`);
   assert(!dup && F2L_FULL_CASES.length === 41, `F2L 41: ครบ ${F2L_FULL_CASES.length}/41 เคส ไม่ซ้ำกัน mod AUF${dup ? ' — ' + dup : ''}`);
+}
+
+/* ---------- F2L Advanced 36 + Expert 17 (JPerm Section 2-3) ---------- */
+// เคสมีชิ้นคาผิดสล็อต: (1) replay จบ solved จริง (สูตรที่มี rotation จบแบบเฟรมหมุน — normalize ก่อนเทียบ)
+// (2) footprint: แตะได้เฉพาะชั้น U + สล็อตไม่เกิน 2 ช่อง — Cross/center และสล็อตอื่นห้ามโดนเด็ดขาด
+// (ไม่ assert ความไม่ซ้ำระหว่างเคสชุดนี้ — บางเคส JPerm ตั้งใจสอนสถานะเดียวกันจากสองมุมมอง)
+{
+  const solved = simSolvedCube();
+  const eqState = (a, b) => CUBE_FACES.every(f => a[f].every((c, i) => c === b[f][i]));
+  const SLOT_OF = {};
+  for (const [s, list] of Object.entries({
+    FR: ['F5', 'R3', 'F8', 'R6', 'D2'], FL: ['F3', 'L5', 'F6', 'L8', 'D0'],
+    BL: ['B5', 'L3', 'B8', 'L6', 'D6'], BR: ['B3', 'R5', 'B6', 'R8', 'D8'],
+  })) for (const p of list) SLOT_OF[p] = s;
+  let footOK = 0, repOK = 0;
+  for (const c of F2L_XTRA_CASES) {
+    const st = caseState(c.alg);
+    let clean = true;
+    const touched = new Set();
+    for (const f of ['F', 'R', 'B', 'L', 'D']) {
+      for (let i = 0; i < 9; i++) {
+        if (f !== 'D' && i < 3) continue;
+        if (st[f][i] === solved[f][i]) continue;
+        const slot = SLOT_OF[f + i];
+        if (!slot) clean = false; else touched.add(slot);
+      }
+    }
+    if (clean && touched.size <= 2) footOK++;
+    const rep = caseState(c.alg);
+    tokenize(c.alg).forEach(t => applyMove(rep, t));
+    normalizeOrient(rep);
+    if (eqState(rep, solved)) repOK++;
+  }
+  assert(footOK === F2L_XTRA_CASES.length && F2L_XTRA_CASES.length === 53,
+    `F2L Advanced+Expert: footprint สะอาดครบ (${footOK}/53 — Cross/center ไม่โดน, ≤2 สล็อต)`);
+  assert(repOK === F2L_XTRA_CASES.length, `F2L Advanced+Expert: ทำสูตรจากเคสแล้วจบ solved จริง (${repOK}/53)`);
 }
 
 console.log(fails === 0 ? '\nALL PASS' : `\n${fails} FAILURES`);

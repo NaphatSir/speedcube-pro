@@ -1,13 +1,15 @@
 import { CLOCK_CROSS_STEPS, CLOCK_DEMO } from "@/lib/data.mjs";
 import StepCard from "@/components/StepCard";
 import Twisty from "@/components/Twisty";
+import { pageMeta } from "@/lib/site.mjs";
+import PuzzleLinks from "@/components/PuzzleLinks";
 
-export const metadata = {
+export const metadata = pageMeta({
   title: "วิธีเล่น Rubik's Clock เป็นระบบ",
   description:
     "แก้ Rubik's Clock แบบไม่ต้องจำเคส: กากบาททีละฝั่ง แล้วเก็บมุมทีละตัวด้วยหลักหมุดขึ้น-ลง — วิธีทั้งกระบวนการผ่านการพิสูจน์กับซิมูเลเตอร์ 200 scramble พร้อมตัวอย่างจริงบน 3D",
-  alternates: { canonical: "/clock" },
-};
+  path: "/clock",
+});
 
 export default function PageClock() {
   return (
@@ -70,6 +72,7 @@ export default function PageClock() {
           </div>
         </StepCard>
       </div>
+      <PuzzleLinks current="clock" />
     </div>
   );
 }

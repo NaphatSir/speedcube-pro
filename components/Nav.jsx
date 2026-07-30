@@ -31,7 +31,6 @@ export default function Nav() {
         localStorage.setItem(LAST_TAB_KEY, pathname);
       }
     } catch {}
-    setOpen(false);
   }, [pathname]);
 
   const isActive = href => pathname === href || pathname.startsWith(href + "/");
@@ -67,7 +66,7 @@ export default function Nav() {
         <ul className="lg:hidden flex flex-col px-4 pb-3 gap-1 text-sm bg-slate-950/95">
           {TABS.map(t => (
             <li key={t.href}>
-              <Link href={t.href}
+              <Link href={t.href} onClick={() => setOpen(false)}
                 className={`block px-3 py-2 rounded-lg ${isActive(t.href) ? "text-neon-cyan bg-slate-800" : "hover:bg-slate-800"}`}>
                 {t.label}
               </Link>

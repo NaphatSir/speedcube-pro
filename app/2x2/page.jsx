@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { PBL_CASES, OCLL_SHORTCUTS } from "@/lib/data.mjs";
 import AlgCard from "@/components/AlgCard";
+import { pageMeta } from "@/lib/site.mjs";
+import PuzzleLinks from "@/components/PuzzleLinks";
 
-export const metadata = {
+export const metadata = pageMeta({
   title: "สูตรเล่นรูบิค 2x2 — LBL & Ortega PBL",
   description:
     "วิธีเล่นรูบิค 2x2 สำหรับมือใหม่: ชั้นแรกด้วย Sexy Move, OLL มุม 7 เคส, สลับมุมด้วย Jb-Perm และสูตร Ortega PBL ครบ 5 เคส พร้อม 3D Simulator",
-  alternates: { canonical: "/2x2" },
-};
+  path: "/2x2",
+});
 
 export default function Page2x2() {
   return (
@@ -58,6 +60,7 @@ export default function Page2x2() {
           ))}
         </div>
       </div>
+      <PuzzleLinks current="2x2" />
     </div>
   );
 }

@@ -4,6 +4,8 @@ import StepCard from "@/components/StepCard";
 import ColorDiagram from "@/components/ColorDiagram";
 import { TopColorPicker, ColorText } from "@/components/TopColor";
 import { stateDiagramVariants, caseDiagramVariants } from "@/lib/kdiagram.mjs";
+import { pageMeta } from "@/lib/site.mjs";
+import PuzzleLinks from "@/components/PuzzleLinks";
 
 // scramble สำหรับภาพเป้าหมาย (ตรวจกับ KPuzzle แล้วว่า center ยังดูครบทุกหน้า)
 const OLL_PARITY = PARITY_4X4.oll;
@@ -26,12 +28,12 @@ const SOLVE_3X3_STEPS = [
     sub: "ด้านที่เสร็จหันไปหลัง ทำ 1-3 รอบจบ — เหมือน 3x3 ขั้น 7" },
 ];
 
-export const metadata = {
+export const metadata = pageMeta({
   title: "สูตรเล่นรูบิค 4x4 — Reduction & Parity",
   description:
     "วิธีเล่นรูบิค 4x4 แบบ Reduction ทีละขั้น: ประกอบ Center, จับคู่ขอบ (Edge Pairing), แก้แบบ 3x3 พร้อม OLL Parity และ PLL Parity และ 3D Simulator",
-  alternates: { canonical: "/4x4" },
-};
+  path: "/4x4",
+});
 
 export default async function Page4x4() {
   const [step1Svg, pairingSvg, ollParitySvg, pllParitySvg, ...solveSvgs] = await Promise.all([
@@ -116,6 +118,7 @@ export default async function Page4x4() {
           </AlgCard>
         </StepCard>
       </div>
+      <PuzzleLinks current="4x4" />
     </div>
   );
 }

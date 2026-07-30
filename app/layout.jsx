@@ -24,13 +24,13 @@ export const metadata = {
     template: "%s | SpeedcubePro",
   },
   description:
-    "คู่มือและสูตรเล่นรูบิคทุกประเภท — 3x3 ตั้งแต่ Beginner 7 ขั้นตอนถึง CFOP (F2L, OLL, PLL), 2x2 Ortega, 4x4 Parity, Pyraminx, Megaminx พร้อม 3D Simulator",
-  keywords: ["Speedcube", "Rubik", "สูตรเล่นรูบิค", "2x2", "3x3", "4x4", "Pyraminx", "Megaminx", "CFOP", "F2L", "OLL", "PLL", "Speedcubing Thailand"],
+    "คู่มือและสูตรเล่นรูบิคทุกประเภท — 3x3 ตั้งแต่ Beginner 7 ขั้นตอนถึง CFOP (F2L 94, OLL 57, PLL 21 เคส), 2x2 Ortega, 4x4 Parity, Pyraminx, Megaminx, Skewb, Square-1, Clock พร้อม 3D Simulator",
+  keywords: ["Speedcube", "Rubik", "สูตรเล่นรูบิค", "2x2", "3x3", "4x4", "Pyraminx", "Megaminx", "Skewb", "Square-1", "Clock", "CFOP", "F2L", "OLL", "PLL", "Speedcubing Thailand"],
   openGraph: {
     type: "website",
     siteName: "SpeedcubePro",
     title: "SpeedcubePro — สูตรเล่นรูบิคครบวงจร",
-    description: "คู่มือและสูตรเล่นรูบิคครบทุกลูก 2x2 · 3x3 (CFOP ระดับแข่ง) · 4x4 · Pyraminx · Megaminx พร้อม 3D Simulator",
+    description: "คู่มือและสูตรเล่นรูบิคครบทุกลูก 2x2 · 3x3 (CFOP ระดับแข่ง) · 4x4 · Pyraminx · Megaminx · Skewb · Square-1 · Clock พร้อม 3D Simulator",
     url: SITE_URL,
     images: [`${SITE_URL}/og-image.jpg`],
   },

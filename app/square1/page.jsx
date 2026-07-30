@@ -2,13 +2,15 @@ import { SQ1_ALGS } from "@/lib/data.mjs";
 import AlgCard from "@/components/AlgCard";
 import StepCard from "@/components/StepCard";
 import { caseDiagramSVG } from "@/lib/kdiagram.mjs";
+import { pageMeta } from "@/lib/site.mjs";
+import PuzzleLinks from "@/components/PuzzleLinks";
 
-export const metadata = {
+export const metadata = pageMeta({
   title: "สูตรเล่น Square-1 ทีละขั้น",
   description:
     "วิธีเล่น Square-1 สำหรับมือใหม่: คืนทรงลูกบาศก์, จัดมุม-ขอบทีละชั้น, สูตร Parity และแก้ชั้นกลาง — ทุกสูตรตรวจความถูกต้องกับซิมูเลเตอร์แล้ว พร้อม 3D",
-  alternates: { canonical: "/square1" },
-};
+  path: "/square1",
+});
 
 export default async function PageSquare1() {
   const dg = {};
@@ -77,6 +79,7 @@ export default async function PageSquare1() {
           <AlgCard alg={SQ1_ALGS.middleFix} puzzle="square1" accent="text-neon-cyan" border="hover:border-neon-cyan" diagramSvg={dg.middleFix} />
         </StepCard>
       </div>
+      <PuzzleLinks current="square1" />
     </div>
   );
 }

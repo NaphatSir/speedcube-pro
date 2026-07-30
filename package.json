@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node tests/engine.test.mjs && node tests/kpuzzle.test.mjs"
+    "test": "node tests/engine.test.mjs && node tests/kpuzzle.test.mjs",
+    "lint": "eslint app components lib tests"
   },
   "dependencies": {
     "cubing": "^0.63.3",
@@ -16,6 +17,8 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.3",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.2.12",
     "postcss": "^8.5.25",
     "tailwindcss": "^4.3.3"
   }

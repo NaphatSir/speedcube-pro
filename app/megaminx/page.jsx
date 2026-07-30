@@ -3,13 +3,15 @@ import { MEGAMINX_ALGS } from "@/lib/data.mjs";
 import AlgCard from "@/components/AlgCard";
 import StepCard from "@/components/StepCard";
 import { caseDiagramSVG } from "@/lib/kdiagram.mjs";
+import { pageMeta } from "@/lib/site.mjs";
+import PuzzleLinks from "@/components/PuzzleLinks";
 
-export const metadata = {
+export const metadata = pageMeta({
   title: "สูตรเล่น Megaminx 12 หน้า ครบทุกขั้นตอน",
   description:
     "วิธีเล่น Megaminx (รูบิค 12 หน้า) สำหรับมือใหม่ทีละขั้น: ดาวชั้นล่าง, มุมชั้นแรก, S2L, ดาวชั้นบน (EO), จัดขอบ (EP), วางและบิดมุม พร้อม 3D Simulator",
-  alternates: { canonical: "/megaminx" },
-};
+  path: "/megaminx",
+});
 
 export default async function PageMegaminx() {
   const M = MEGAMINX_ALGS;
@@ -94,6 +96,7 @@ export default async function PageMegaminx() {
           <div className="px-3 py-2 bg-slate-950 rounded-lg border border-slate-700 alg-code text-sm font-bold text-neon-pink w-fit">{M.co}</div>
         </StepCard>
       </div>
+      <PuzzleLinks current="megaminx" />
     </div>
   );
 }

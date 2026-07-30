@@ -2,13 +2,15 @@ import { SKEWB_CORNER_CASES, SKEWB_CENTER_ALGS } from "@/lib/data.mjs";
 import AlgCard from "@/components/AlgCard";
 import StepCard from "@/components/StepCard";
 import { caseDiagramSVG } from "@/lib/kdiagram.mjs";
+import { pageMeta } from "@/lib/site.mjs";
+import PuzzleLinks from "@/components/PuzzleLinks";
 
-export const metadata = {
+export const metadata = pageMeta({
   title: "สูตรเล่น Skewb ครบทุกเคส",
   description:
     "วิธีเล่น Skewb ทีละขั้น: หน้าแรก, บิดมุม 4 ตัวบน (เคสคู่ทแยงครบทุกแบบ) และวน Centers ด้วยสูตร 3-cycle เพียว ๆ ที่พิสูจน์แล้ว พร้อม 3D Simulator",
-  alternates: { canonical: "/skewb" },
-};
+  path: "/skewb",
+});
 
 export default async function PageSkewb() {
   const cornerDiagrams = await Promise.all(SKEWB_CORNER_CASES.map(c => caseDiagramSVG("skewb", c.alg)));
@@ -59,6 +61,7 @@ export default async function PageSkewb() {
           </div>
         </StepCard>
       </div>
+      <PuzzleLinks current="skewb" />
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import SubNav from "@/components/SubNav";
+import PuzzleLinks from "@/components/PuzzleLinks";
 
 const ITEMS = [
   { href: "/3x3", label: "🎯 Beginner 7 Steps", activeCls: "bg-neon-green" },
@@ -14,6 +15,7 @@ export default function Layout3x3({ children }) {
       <p className="text-slate-400 mb-6">เลือกเส้นทางของคุณ — เริ่มจาก Beginner 7 ขั้นตอน หรือกระโดดสู่ระบบ CFOP (Cross → F2L → OLL → PLL)</p>
       <SubNav items={ITEMS} />
       {children}
+      <PuzzleLinks current="3x3" />
     </div>
   );
 }

@@ -1,13 +1,14 @@
 import { PLL_CASES } from "@/lib/data.mjs";
 import CaseBrowser from "@/components/CaseBrowser";
 import { ColorText } from "@/components/TopColor";
+import { pageMeta } from "@/lib/site.mjs";
 
-export const metadata = {
+export const metadata = pageMeta({
   title: "สูตร PLL ครบ 21 เคสแข่ง — 3x3",
   description:
     "รวมสูตร PLL ครบ 21 เคสมาตรฐานการแข่งขัน พร้อมแผนภาพลูกศรการสลับชิ้นคำนวณจากเอนจินจริง โหมด Flashcard และ 3D Simulator",
-  alternates: { canonical: "/3x3/pll" },
-};
+  path: "/3x3/pll",
+});
 
 export default function PLLPage() {
   return (

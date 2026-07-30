@@ -2,13 +2,14 @@ import { CROSS_EXAMPLE, CFOP_DEMO } from "@/lib/data.mjs";
 import AlgCard from "@/components/AlgCard";
 import { TopColorPicker } from "@/components/TopColor";
 import { F2LSwitch } from "./F2LCards";
+import { pageMeta } from "@/lib/site.mjs";
 
-export const metadata = {
-  title: "สูตร F2L ครบ 41 เคส & Cross ระดับแข่ง — CFOP 3x3",
+export const metadata = pageMeta({
+  title: "สูตร F2L ครบ 94 เคส (Full 41 + Advanced/Expert 53) — CFOP 3x3",
   description:
-    "รวมสูตร F2L (First 2 Layers) ชุดเริ่มต้น 11 เคส + ชุดเต็มมาตรฐานครบ 41 เคส พร้อมเทคนิค Cross ระดับแข่งจบใน 8 ท่า และตัวอย่างแก้ CFOP บน 3D Simulator",
-  alternates: { canonical: "/3x3/f2l" },
-};
+    "รวมสูตร F2L (First 2 Layers) ชุดเริ่มต้น 11 เคส + ชุดเต็มมาตรฐาน 41 เคส + Advanced/Expert อีก 53 เคสจาก JPerm พร้อมเทคนิค Cross ระดับแข่งจบใน 8 ท่า และ 3D Simulator",
+  path: "/3x3/f2l",
+});
 
 const CROSS_TIPS = [
   { emoji: "🧠", title: "วางแผนจบใน Inspection", text: "ใช้ 15 วินาทีก่อนเริ่มให้คุ้ม: หาขอบ Cross ครบทั้ง 4 ชิ้น แล้วคิดลำดับท่าจนจบในหัว เป้าหมายคือหมุน Cross ได้แบบไม่ต้องมองเลย (นักแข่งท็อปฝึกทำ Cross หลับตา) — ห้ามคิดไปหมุนไปเด็ดขาด" },

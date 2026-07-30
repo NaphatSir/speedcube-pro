@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { F2L_CASES, F2L_ADV_CASES, F2L_FULL_CASES } from "@/lib/data.mjs";
+import { F2L_CASES, F2L_ADV_CASES, F2L_FULL_CASES, F2L_XTRA_CASES } from "@/lib/data.mjs";
 import { f2lMiniState, colorizeText, contentMap } from "@/lib/cube.mjs";
 import MiniCube from "@/components/MiniCube";
 import AlgCard from "@/components/AlgCard";
@@ -45,12 +45,12 @@ export function F2LAdvSection() {
   );
 }
 
-// ชุดเต็ม 41 เคสมาตรฐาน (speedsolving wiki) — กรองตามหมวด + แผนภาพเคสต่อการ์ด
-function F2LFullBrowser() {
+// ตารางเคสแบบกรองตามหมวด + แผนภาพเคสต่อการ์ด (ใช้ทั้งชุด 41 และชุด Advanced/Expert)
+function F2LFullBrowser({ cases }) {
   const { top } = useTopColor();
   const [filter, setFilter] = useState("ทั้งหมด");
-  const cats = useMemo(() => ["ทั้งหมด", ...new Set(F2L_FULL_CASES.map(c => c.cat))], []);
-  const list = F2L_FULL_CASES.filter(c => filter === "ทั้งหมด" || c.cat === filter);
+  const cats = useMemo(() => ["ทั้งหมด", ...new Set(cases.map(c => c.cat))], [cases]);
+  const list = cases.filter(c => filter === "ทั้งหมด" || c.cat === filter);
   return (
     <div>
       <div className="flex flex-wrap gap-2 mb-4">
@@ -81,28 +81,40 @@ function F2LFullBrowser() {
   );
 }
 
-// สวิตช์ชุด F2L: เริ่มต้น (5 พื้นฐาน + 6 ขั้นสูง) กับ Full 41 เคสมาตรฐาน
+// สวิตช์ชุด F2L: เริ่มต้น (5 พื้นฐาน + 6 ขั้นสูง) / Full 41 มาตรฐาน / Advanced+Expert 53 (ชิ้นคาผิดสล็อต)
 export function F2LSwitch() {
-  const [full, setFull] = useState(false);
+  const [mode, setMode] = useState("basic");
   const btn = active =>
     `flex-1 py-2.5 px-3 rounded-xl font-bold text-sm transition ${
       active ? "bg-neon-green text-slate-950" : "text-slate-400 hover:text-white"
     }`;
   return (
     <div>
-      <div className="flex gap-2 mb-5 bg-slate-900 border border-slate-700 rounded-2xl p-1.5 max-w-xl">
-        <button onClick={() => setFull(false)} className={btn(!full)}>🎯 ชุดเริ่มต้น (11 เคส — แนะนำเริ่ม)</button>
-        <button onClick={() => setFull(true)} className={btn(full)}>🏆 Full F2L (ครบ 41 เคส)</button>
+      <div className="flex flex-wrap gap-2 mb-5 bg-slate-900 border border-slate-700 rounded-2xl p-1.5 max-w-3xl">
+        <button onClick={() => setMode("basic")} className={btn(mode === "basic")}>🎯 ชุดเริ่มต้น (11 เคส)</button>
+        <button onClick={() => setMode("full")} className={btn(mode === "full")}>🏆 Full F2L (41 เคส)</button>
+        <button onClick={() => setMode("xtra")} className={btn(mode === "xtra")}>🔥 Advanced+Expert (53 เคส)</button>
       </div>
-      {full ? (
+      {mode === "full" && (
         <>
           <p className="text-xs text-slate-500 mb-4">
-            ชุดเต็มมาตรฐาน 41 เคส เรียงตามหมวดการมองเคส — สูตรที่ขึ้นด้วย y&apos;/d คือหมุนลูกก่อนแล้วเก็บสล็อตซึ่งย้ายไปด้านหลังด้วยมือขวา
+            ชุดเต็มมาตรฐาน 41 เคส สูตรแนะนำจาก JPerm — สูตรที่ขึ้นด้วย y คือหมุนลูกแล้วใช้มือซ้าย (L) เก็บสล็อตเดิม
             (ทุกสูตรตรวจกับเอนจินแล้ว: แตะเฉพาะชั้นบน+สล็อตเป้าหมาย ทำแล้วจบ solved จริง และ 41 เคสไม่ซ้ำกัน)
           </p>
-          <F2LFullBrowser />
+          <F2LFullBrowser cases={F2L_FULL_CASES} />
         </>
-      ) : (
+      )}
+      {mode === "xtra" && (
+        <>
+          <p className="text-xs text-slate-500 mb-4">
+            ชุดเสริมจาก JPerm (Section 2-3): เคสที่มีชิ้นคาอยู่ผิดสล็อต / ทั้งคู่ติดอยู่ในสล็อต — Advanced 36 + Expert 17 เคส
+            · ชิ้นที่ไม่เกี่ยวกับเคส (สล็อตที่ยังไม่เสร็จ) เป็นสีอะไรก็ได้ ดูเฉพาะคู่มุม-ขอบเป้าหมายกับสล็อตที่มันคาอยู่
+            (ทุกสูตรตรวจแล้ว: ทำจากเคสแล้วจบ solved จริง และไม่แตะ Cross/สล็อตอื่นนอกเหนือจากที่เคสเกี่ยวข้อง)
+          </p>
+          <F2LFullBrowser cases={F2L_XTRA_CASES} />
+        </>
+      )}
+      {mode === "basic" && (
         <>
           <F2LBasicCards />
           <F2LAdvSection />

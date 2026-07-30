@@ -1,9 +1,10 @@
 import Link from "next/link";
 import HomeRedirect from "@/components/HomeRedirect";
+import { pageMeta } from "@/lib/site.mjs";
 
 const PUZZLE_CARDS = [
   { slug: "2x2", emoji: "🎲", title: "2x2 Pocket", desc: "มุมล้วน ๆ — LBL จากสูตร 3x3 + Ortega PBL ครบ 5 เคส" },
-  { slug: "3x3", emoji: "🧩", title: "3x3 Classic", desc: "Beginner 7 Steps → CFOP ระดับแข่ง (F2L ครบ 41 · OLL ครบ 57 · PLL ครบ 21 เคส)" },
+  { slug: "3x3", emoji: "🧩", title: "3x3 Classic", desc: "Beginner 7 Steps → CFOP ระดับแข่ง (F2L ครบ 94 · OLL ครบ 57 · PLL ครบ 21 เคส)" },
   { slug: "4x4", emoji: "🔷", title: "4x4 Revenge", desc: "Reduction: ประกอบ Center จับคู่ขอบ + สูตร Parity ทั้งสอง" },
   { slug: "pyraminx", emoji: "🔺", title: "Pyraminx", desc: "แก้จริงแค่ขอบ 6 ชิ้น — Last 3 Edges ครบทุกเคส" },
   { slug: "megaminx", emoji: "⭐", title: "Megaminx", desc: "3x3 ฉบับ 12 หน้า — ดาว, S2L และ Last Layer ทีละขั้น" },
@@ -12,12 +13,12 @@ const PUZZLE_CARDS = [
   { slug: "clock", emoji: "🕐", title: "Clock", desc: "นาฬิกา 18 เข็ม — วิธีแก้แบบเป็นระบบ ไม่ต้องจำเคส" },
 ];
 
-export const metadata = {
+export const metadata = pageMeta({
   title: "SpeedcubePro — สูตรเล่นรูบิคครบวงจร",
   description:
     "คู่มือและสูตรเล่นรูบิคทุกประเภท — 3x3 ตั้งแต่ Beginner 7 ขั้นตอนถึง CFOP (F2L, OLL, PLL), 2x2 Ortega, 4x4 Parity, Pyraminx, Megaminx, Skewb, Square-1, Clock พร้อม 3D Simulator",
-  alternates: { canonical: "/" },
-};
+  path: "/",
+});
 
 export default function Home() {
   return (

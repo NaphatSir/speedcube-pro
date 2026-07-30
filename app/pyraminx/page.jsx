@@ -2,13 +2,15 @@ import { PYRAMINX_L3E } from "@/lib/data.mjs";
 import AlgCard from "@/components/AlgCard";
 import StepCard from "@/components/StepCard";
 import { caseDiagramSVG } from "@/lib/kdiagram.mjs";
+import { pageMeta } from "@/lib/site.mjs";
+import PuzzleLinks from "@/components/PuzzleLinks";
 
-export const metadata = {
+export const metadata = pageMeta({
   title: "สูตรเล่นรูบิคพีระมิด Pyraminx & L3E",
   description:
     "วิธีเล่น Pyraminx สำหรับมือใหม่ทีละขั้น: ยอด+Centers, ขอบชั้นล่าง และสูตร Last 3 Edges ครบทุกเคส พร้อม 3D Simulator",
-  alternates: { canonical: "/pyraminx" },
-};
+  path: "/pyraminx",
+});
 
 export default async function PagePyraminx() {
   const diagrams = await Promise.all(PYRAMINX_L3E.map(c => caseDiagramSVG("pyraminx", c.alg)));
@@ -46,6 +48,7 @@ export default async function PagePyraminx() {
           </div>
         </StepCard>
       </div>
+      <PuzzleLinks current="pyraminx" />
     </div>
   );
 }
