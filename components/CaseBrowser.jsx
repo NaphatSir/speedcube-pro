@@ -14,7 +14,11 @@ import { useTopColor, TopColorPicker } from "./TopColor";
 export default function CaseBrowser({ cases, kind = "oll", accent = "yellow" }) {
   const { top } = useTopColor();
   const m = contentMap(top);
-  const diagram = alg => (kind === "pll" ? pllDiagramSVG(alg, top) : ollDiagramSVG(alg, top));
+  // แผนภาพคำนวณจากเอนจิน — memo ไว้ ไม่ต้องคำนวณใหม่ทุกครั้งที่กดกรอง/สลับ Flashcard
+  const diagrams = useMemo(() => {
+    const fn = kind === "pll" ? pllDiagramSVG : ollDiagramSVG;
+    return new Map(cases.map(c => [c.name, fn(c.alg, top)]));
+  }, [cases, kind, top]);
   const [filter, setFilter] = useState("ทั้งหมด");
   const [flash, setFlash] = useState(false);
   const [open3d, setOpen3d] = useState(null);
@@ -51,7 +55,7 @@ export default function CaseBrowser({ cases, kind = "oll", accent = "yellow" }) 
               onClick={flash ? e => e.currentTarget.classList.toggle("flipped") : undefined}>
               <div className="flip-inner min-h-[230px] h-full">
                 <div className={`flip-face bg-slate-900/80 border border-slate-700 rounded-2xl p-5 ${acc.hover} transition h-full flex flex-col items-center justify-center gap-3`}>
-                  <SvgHtml svg={diagram(c.alg)} />
+                  <SvgHtml svg={diagrams.get(c.name)} />
                   <h3 className="font-bold text-white text-center">{c.name}</h3>
                   <span className={`px-2.5 py-0.5 rounded-md border text-[11px] font-semibold ${cc.badge}`}>{c.cat}</span>
                   {flash ? (

@@ -65,6 +65,7 @@ export default function RootLayout({ children }) {
         <footer className="border-t border-slate-800 py-8 text-center text-sm text-slate-500">
           <p className="font-orbitron">SPEEDCUBE<span className="text-neon-cyan">PRO</span> — Multi-Puzzle Master & CFOP Guide</p>
           <p className="mt-1">ฝึกทุกวัน แล้ว Sub-20 จะมาหาคุณเอง 🧩</p>
+          <p className="mt-2 text-xs text-slate-600">Created by <span className="text-slate-400 font-semibold">OngOng</span></p>
         </footer>
       </body>
     </html>

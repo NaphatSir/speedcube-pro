@@ -94,6 +94,12 @@ PBL_CASES.forEach((c, idx) => {
   const solved = simSolvedCube();
   const eqState = (a, b) => CUBE_FACES.every(f => a[f].every((c, i) => c === b[f][i]));
   const ALLOWED = new Set(['F5', 'F8', 'R3', 'R6', 'D2']); // sticker ของขอบ FR + มุม DFR
+  // ลายเซ็นเคส = ตำแหน่ง+ทิศของมุม w-g-o กับขอบ g-o เท่านั้น (ชิ้น LL ที่ถูกดันมาคาสล็อตไม่ใช่ส่วนของเคส)
+  const casePieces = st => Object.values(cubieStickers())
+    .map(list => ({ list, colors: list.map(([f, i]) => st[f][i]).sort().join('') }))
+    .filter(x => x.colors === 'gow' || x.colors === 'go')
+    .map(x => x.list.map(([f, i]) => f + i + st[f][i]).sort().join(','))
+    .sort().join(' | ');
   const sigs = new Map();
   let locOK = 0, repOK = 0, dup = false;
   for (const c of F2L_FULL_CASES) {
@@ -111,12 +117,6 @@ PBL_CASES.forEach((c, idx) => {
     tokenize(c.alg).forEach(t => applyMove(rep, t));
     normalizeOrient(rep);
     if (eqState(rep, solved)) repOK++;
-    // ลายเซ็นเคส = ตำแหน่ง+ทิศของมุม w-g-o กับขอบ g-o เท่านั้น (ชิ้น LL ที่ถูกดันมาคาสล็อตไม่ใช่ส่วนของเคส)
-    const casePieces = st => Object.values(cubieStickers())
-      .map(list => ({ list, colors: list.map(([f, i]) => st[f][i]).sort().join('') }))
-      .filter(x => x.colors === 'gow' || x.colors === 'go')
-      .map(x => x.list.map(([f, i]) => f + i + st[f][i]).sort().join(','))
-      .sort().join(' | ');
     const variants = [];
     for (const pre of ['', 'U', 'U2', "U'"]) {
       const v = caseState(c.alg);

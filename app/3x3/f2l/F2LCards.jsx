@@ -7,7 +7,13 @@ import MiniCube from "@/components/MiniCube";
 import AlgCard from "@/components/AlgCard";
 import { useTopColor } from "@/components/TopColor";
 
+// สภาพเคสจิ๋วของแต่ละสูตร — memo ตามชุดเคส+สีบน จะได้ไม่คำนวณใหม่ทุก re-render
+function useMiniStates(list, top) {
+  return useMemo(() => new Map(list.map(f => [f.name, f2lMiniState(f.alg, top)])), [list, top]);
+}
+
 function Cards({ list, top, m }) {
+  const states = useMiniStates(list, top);
   return (
     <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
       {list.map(f => (
@@ -18,7 +24,7 @@ function Cards({ list, top, m }) {
               <p className="text-xs text-slate-400">{colorizeText(f.desc, m)}</p>
             </div>
             <div className="text-center shrink-0">
-              <MiniCube state={f2lMiniState(f.alg, top)} size={46} title="เคสตัวอย่าง" />
+              <MiniCube state={states.get(f.name)} size={46} title="เคสตัวอย่าง" />
               <span className="text-[10px] text-slate-500 block -mt-1">เคสตัวอย่าง</span>
             </div>
           </div>
@@ -50,6 +56,7 @@ function F2LFullBrowser({ cases }) {
   const { top } = useTopColor();
   const [filter, setFilter] = useState("ทั้งหมด");
   const cats = useMemo(() => ["ทั้งหมด", ...new Set(cases.map(c => c.cat))], [cases]);
+  const states = useMiniStates(cases, top);
   const list = cases.filter(c => filter === "ทั้งหมด" || c.cat === filter);
   return (
     <div>
@@ -70,7 +77,7 @@ function F2LFullBrowser({ cases }) {
                 <span className="px-2 py-0.5 rounded-md border border-slate-600 text-[10px] text-slate-400">{f.cat}</span>
               </div>
               <div className="text-center shrink-0">
-                <MiniCube state={f2lMiniState(f.alg, top)} size={46} title="เคสตัวอย่าง" />
+                <MiniCube state={states.get(f.name)} size={46} title="เคสตัวอย่าง" />
                 <span className="text-[10px] text-slate-500 block -mt-1">เคสตัวอย่าง</span>
               </div>
             </div>
