@@ -1,0 +1,13 @@
+# ทุกไฟล์ข้อความใช้ LF เหมือนกันทุกเครื่อง (Windows / macOS / Linux) — ไม่ขึ้นกับค่า core.autocrlf ของแต่ละคน
+# จึงไม่มีคำเตือน "LF will be replaced by CRLF" ตอน add/commit อีก
+* text=auto eol=lf
+
+# ไฟล์ไบนารี: ห้ามแปลงบรรทัด ห้าม diff เป็นข้อความ
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
