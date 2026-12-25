@@ -25,7 +25,7 @@ const SOLVE_3X3_STEPS = [
   { name: "สลับมุม (Jb-Perm)", alg: "R U R' F' R U R' U' R' F R2 U' R' U'",
     sub: "Headlights ไว้ซ้ายแล้วทำสูตร — เหมือน 3x3 ขั้น 6" },
   { name: "สลับขอบ (U-Perm)", alg: "R U' R U R U R U' R' U' R2",
-    sub: "ด้านที่เสร็จหันไปหลัง ทำ 1-3 รอบจบ — เหมือน 3x3 ขั้น 7" },
+    sub: "ด้านที่เสร็จหันไปหลัง ทำ 1-2 รอบจบ — เหมือน 3x3 ขั้น 7" },
 ];
 
 export const metadata = pageMeta({

@@ -118,6 +118,34 @@ for (const c of PYRAMINX_L3E) {
     assert(d.CORNERS.permMoved === 3 && d.EDGES.permMoved === 0 && d.EDGES.oriChanged === 0 && d.CENTERS.oriChanged === 0,
       `megaminx ${name}: วนมุม 3 ชิ้นเพียว ๆ  [${fmt(d)}]`);
   }
+  // คำอธิบายบนหน้าเว็บ: "วนอีกทาง" ต้องเป็น inverse แท้ของสูตรหลัก และชิ้นที่บอกว่า "อยู่นิ่ง" ต้องนิ่งจริง
+  {
+    const kp = await kpz("megaminx");
+    const solved = kp.defaultPattern();
+    const same = alg => JSON.stringify(solved.applyAlg(new Alg(alg)).patternData) === JSON.stringify(solved.patternData);
+    assert(same(`${M.epCW} ${M.epCCW}`), "megaminx epCCW: เป็น inverse ของ epCW จริง (วนขอบชุดเดิมกลับทาง)");
+    assert(same(`${M.cpCW} ${M.cpCCW}`), "megaminx cpCCW: เป็น inverse ของ cpCW จริง (วนมุมชุดเดิมกลับทาง)");
+    const [uL, fL, lL, rL] = await Promise.all(["U", "F", "L", "R"].map(m => layerPositions("megaminx", m)));
+    const ep = await analyze("megaminx", M.epCW);
+    const frontLeftEdges = [...uL.EDGES].filter(i => fL.EDGES.has(i) || lL.EDGES.has(i));
+    assert(frontLeftEdges.length === 2 && frontLeftEdges.every(i => !ep.EDGES.moved.includes(i)),
+      `megaminx epCW: ขอบบนฝั่งหน้า+ซ้ายอยู่นิ่ง  [ขยับ: ${ep.EDGES.moved}]`);
+    const cp = await analyze("megaminx", M.cpCW);
+    const rightCorners = [...uL.CORNERS].filter(i => rL.CORNERS.has(i));
+    assert(rightCorners.length === 2 && rightCorners.every(i => !cp.CORNERS.moved.includes(i)),
+      `megaminx cpCW: มุมบนหน้า-ขวา+ขวาอยู่นิ่ง  [ขยับ: ${cp.CORNERS.moved}]`);
+
+    // CO: ต้องมีผลจริง (กัน commutator ของสองหน้าที่ไม่ติดกัน = ไม่ทำอะไรเลย), แตะชั้นบนแค่มุมขวา-หน้าตัวเดียว,
+    // 2 รอบ = มุมนั้นบิดอยู่กับที่, 6 รอบ = กลับ solved
+    const co1 = await analyze("megaminx", M.co);
+    const topTouched = Object.entries(co1).flatMap(([orbit, d]) => d.moved.filter(i => uL[orbit].has(i)).map(i => `${orbit}:${i}`));
+    const target = [...uL.CORNERS].filter(i => fL.CORNERS.has(i) && rL.CORNERS.has(i))[0];
+    assert(topTouched.length === 1 && topTouched[0] === `CORNERS:${target}`,
+      `megaminx co: แตะชั้นบนเฉพาะมุมขวา-หน้า  [ชั้นบนที่ขยับ: ${topTouched}]`);
+    const co2 = solved.applyAlg(new Alg(`(${M.co})2`)).patternData.CORNERS;
+    assert(co2.pieces[target] === target && co2.orientation[target] % 3 !== 0, "megaminx co: 2 รอบ = บิดมุมขวา-หน้าอยู่กับที่");
+    assert(!same(M.co) && same(`(${M.co})6`), "megaminx co: มีผลจริง และครบ 6 รอบกลับ solved");
+  }
   // S2L insert (= สูตรขั้น 3 ของ 3x3): local + ไม่บิด center
   for (const [name, alg] of [["insertLeft", M.insertLeft], ["insertRight", M.insertRight]]) {
     const d = await analyze("megaminx", alg);
@@ -229,7 +257,7 @@ for (const c of PYRAMINX_L3E) {
   const rnd = n => { rngState = (rngState * 1103515245 + 12345) & 0x7fffffff; return rngState % n; };
   const SCR = ["UR", "DR", "DL", "UL", "U", "R", "D", "L", "ALL"];
   let ok = 0;
-  const N = 50;
+  const N = 200; // ตรงกับตัวเลขที่หน้าเว็บ/คอมเมนต์ใน data.mjs อ้าง (พิสูจน์กับ 200 scramble)
   for (let t = 0; t < N; t++) {
     const scramble = [
       ...SCR.map(m => turn(m, rnd(12))), "y2", ...SCR.map(m => turn(m, rnd(12))),

@@ -14,15 +14,17 @@
 - 🎲 **3D Interactive Simulator:** แสดงผลลูกรูบิค 3D แบบโต้ตอบได้จริงทุกลูกด้วย `<twisty-player>` จาก `cubing.js` พร้อมแอนิเมชันการหมุนตามสูตร
 - 🧩 **CFOP Full Master Suite (3x3):**
   - **Beginner 7 Steps:** วิธีแก้พื้นฐานสำหรับผู้เริ่มต้น พร้อมทางลัด 7 เคสแก้หน้าเหลือง-ชั้นบน
-  - **Cross & F2L:** เทคนิค Cross ระดับแข่ง และสูตร F2L (ทั้ง Standard และ Advanced ไม่หมุนลูก)
-  - **OLL (57 Cases):** ครบทุกเคสพร้อมตัวกรองแยกกลุ่ม (Dot, Line, Cross, Awkward ฯลฯ) และโหมด Flashcard
-  - **PLL (21 Cases):** ครบทั้ง 21 เคสมาตรฐาน WCA พร้อมแผนภาพ Vector Arrow แสดงการสลับชิ้น
-- 🔮 **Multi-WCA Puzzles Guide:**
+  - **Cross & F2L (94 Cases):** เทคนิค Cross ระดับแข่ง และสูตร F2L 3 ชุด — ชุดเริ่มต้น 11 เคส, Full F2L 41 เคส, Advanced + Expert 53 เคส
+  - **OLL (57 Cases):** ครบทุกเคสพร้อมตัวกรองแยกกลุ่ม (Dot, Line, Fish, Awkward ฯลฯ) ชุด 2-Look 10 เคสสำหรับเริ่มต้น และโหมด Flashcard
+  - **PLL (21 Cases):** ครบทั้ง 21 เคสมาตรฐาน พร้อมแผนภาพ Vector Arrow แสดงการสลับชิ้น
+- 🔮 **Multi-WCA Puzzles Guide (8 ลูก):**
   - **2x2:** วิธีแก้แบบ LBL และ Ortega PBL
   - **4x4:** ขั้นตอน Reduction, Center Building, Edge Pairing และสูตรแก้ Parity (OLL/PLL Parity)
   - **Pyraminx & Megaminx:** คู่มือและวิธีแก้แบบเป็นขั้นตอน
+  - **Skewb, Square-1 & Clock:** วิธีแก้ทีละขั้น พร้อมสูตรที่ตรวจกับตัวจำลองแล้ว
+- 🎨 **เลือกสีด้านบนได้ 6 สี:** แผนภาพ ข้อความที่อ้างสี และลูก 3D เปลี่ยนตามสีที่เลือก (จำค่าไว้ในเบราว์เซอร์)
 - 🎴 **Interactive Flashcard Mode:** โหมดซ้อมจำสูตร (OLL / PLL) สำหรับเปิดการ์ดเพื่อเช็กความถูกต้อง
-- ⚡ **Automated Validation Engine:** เอนจิน `lib/cube.mjs` และ `tests/` จำลองลูกรูบิค 3x3 ตรวจสอบสูตรทั้งหมดผ่าน `npm test`
+- ⚡ **Automated Validation:** `npm test` ตรวจสูตร 3x3 ด้วยเอนจิน `lib/cube.mjs` และตรวจลูกอื่นทุกลูกด้วย KPuzzle ของ `cubing.js`
 - 🚀 **SEO & Performance Optimized:** Static Site Generation (SSG) แยก Route ชัดเจน พร้อม Dynamic Sitemap และ OpenGraph Meta ในตัว
 
 ---
@@ -32,8 +34,8 @@
 - **Framework:** [Next.js 16](https://nextjs.org/) (App Router, React 19)
 - **Styling:** [Tailwind CSS 4](https://tailwindcss.com/)
 - **3D Engine:** [cubing.js](https://js.cubing.net/cubing/) (`<twisty-player>`)
-- **Custom Logic & Engine:** เอนจิน 3x3 ใน `lib/cube.mjs` คำนวณแผนภาพ SVG และทดสอบความถูกต้องของสูตร
-- **Testing:** Node.js native test runner (`npm test`)
+- **Custom Logic & Engine:** เอนจิน 3x3 ใน `lib/cube.mjs` คำนวณแผนภาพ SVG และทดสอบความถูกต้องของสูตร · `lib/kdiagram.mjs` วาดแผนภาพลูกอื่นฝั่งเซิร์ฟเวอร์จาก KPuzzle
+- **Testing:** สคริปต์ Node.js ธรรมดา 2 ไฟล์ใน `tests/` (`npm test`) · **Lint:** ESLint (`npm run lint`)
 
 ---
 
@@ -47,6 +49,9 @@ speedcube-pro/
 │   ├── 4x4/              # คู่มือ 4x4 (Reduction & Parity)
 │   ├── megaminx/         # คู่มือ Megaminx
 │   ├── pyraminx/         # คู่มือ Pyraminx
+│   ├── skewb/            # คู่มือ Skewb
+│   ├── square1/          # คู่มือ Square-1
+│   ├── clock/            # คู่มือ Rubik's Clock
 │   ├── globals.css       # Global styles & Tailwind CSS v4 imports
 │   ├── layout.jsx        # Root Layout & Navigation
 │   ├── page.jsx          # Home / Redirect Handler
@@ -54,19 +59,25 @@ speedcube-pro/
 │   └── robots.js         # Robots.txt configuration
 ├── components/           # UI Components
 │   ├── AlgCard.jsx       # การ์ดแสดงสูตรพร้อม 3D/Diagram
-│   ├── CaseBrowser.jsx   # ตัวกรองและค้นหาเคสสูตร
+│   ├── CaseBrowser.jsx   # ตารางเคส OLL/PLL: ตัวกรองหมวด + Flashcard
+│   ├── ColorDiagram.jsx  # แผนภาพนิ่งที่สลับตามสีด้านบน
+│   ├── HomeRedirect.jsx  # พากลับไปแท็บล่าสุดเมื่อเปิดหน้าแรก
+│   ├── MiniCube.jsx      # ลูกจิ๋ว 3D แบบ CSS (เคสตัวอย่าง / เป้าหมายของขั้น)
 │   ├── Nav.jsx           # Main Navigation Bar
+│   ├── PuzzleLinks.jsx   # แถบลิงก์ไปลูกอื่นท้ายหน้า
+│   ├── StepCard.jsx      # การ์ดขั้นตอนแบบมีเลขข้อ
 │   ├── SubNav.jsx        # Sub Navigation (3x3 Tabs)
+│   ├── SvgHtml.jsx       # วาง SVG ที่เอนจินสร้างลงหน้า
+│   ├── TopColor.jsx      # ตัวเลือกสีด้านบน + แปลคำเรียกสีในข้อความ
 │   └── Twisty.jsx        # Wrapper component สำหรับ cubing.js <twisty-player>
 ├── lib/                  # Core Utilities & Data
-│   ├── cube.mjs          # เอนจินคำนวณ State ของรูบิค 3x3
-│   ├── data.mjs          # ข้อมูลสูตรทั้งหมด (F2L, OLL, PLL, 2x2, 4x4 ฯลฯ)
-│   └── kdiagram.mjs      # SVG Diagram generator
-├── tests/                # Automated Test Suits
-│   ├── engine.test.mjs   # ทดสอบ 3x3 Engine Logic
-│   └── kpuzzle.test.mjs  # ตรวจสอบสูตรทั้งหมดกับ Engine
-└── legacy/               # Single-file HTML (เวอร์ชันดั้งเดิม)
-    └── index.html
+│   ├── cube.mjs          # เอนจินคำนวณ State ของรูบิค 3x3 + ตัววาดแผนภาพ SVG
+│   ├── data.mjs          # ข้อมูลสูตรทั้งหมดทุกลูก
+│   ├── kdiagram.mjs      # แผนภาพลูกอื่น (KPuzzle + เทมเพลต SVG ของ cubing.js)
+│   └── site.mjs          # URL ของเว็บ + metadata ต่อหน้า (OG/Twitter)
+└── tests/                # Automated Tests
+    ├── engine.test.mjs   # ตรวจสูตร 3x3 ทั้งหมดกับเอนจิน
+    └── kpuzzle.test.mjs  # ตรวจสูตรลูกอื่นกับ KPuzzle (ลูกจำลองจริง)
 ```
 
 ---
@@ -77,13 +88,16 @@ speedcube-pro/
 |---|---|
 | `/` | Landing page (จำแท็บล่าสุดและ Redirect ไปยังหมวดหมู่ที่ดูล่าสุด) |
 | `/3x3` | Beginner 7 Steps + ทางลัด 7 เคสชั้นบนสุด |
-| `/3x3/f2l` | Cross Technique & F2L (Standard + Advanced) |
-| `/3x3/oll` | OLL ครบ 57 เคส พร้อม Filter & Flashcard Mode |
+| `/3x3/f2l` | Cross Technique & F2L ครบ 94 เคส (ชุดเริ่มต้น 11 + Full 41 + Advanced/Expert 53) |
+| `/3x3/oll` | OLL ครบ 57 เคส + ชุด 2-Look 10 เคส พร้อม Filter & Flashcard Mode |
 | `/3x3/pll` | PLL ครบ 21 เคส พร้อม Diagram ลูกศร & Flashcard Mode |
 | `/2x2` | คู่มือวิธีแก้ 2x2 (LBL + Ortega PBL) |
 | `/4x4` | คู่มือวิธีแก้ 4x4 (Center, Edge Pairing, OLL/PLL Parity) |
-| `/pyraminx` | คู่มือวิธีแก้ Pyraminx |
+| `/pyraminx` | คู่มือวิธีแก้ Pyraminx (Last 3 Edges) |
 | `/megaminx` | คู่มือวิธีแก้ Megaminx |
+| `/skewb` | คู่มือวิธีแก้ Skewb (หน้าแรก, บิดมุม, วน Centers) |
+| `/square1` | คู่มือวิธีแก้ Square-1 (คืนทรง, มุม, ขอบ, Parity) |
+| `/clock` | คู่มือวิธีแก้ Rubik's Clock แบบเป็นระบบ |
 
 ---
 
@@ -105,7 +119,12 @@ npm run dev
 npm test
 ```
 
-### 4. Build สำหรับ Production
+### 4. ตรวจโค้ดด้วย ESLint
+```bash
+npm run lint
+```
+
+### 5. Build สำหรับ Production
 ```bash
 npm run build
 ```

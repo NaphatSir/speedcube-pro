@@ -67,7 +67,8 @@ export default async function PageMegaminx() {
 
         <StepCard n={4} title="จัดตำแหน่งขอบ (EP)" accent="text-violet-400">
           <p className="text-sm text-slate-300 leading-relaxed mb-3">
-            วนขอบ 3 ชิ้น ชิ้นที่ถูกแล้วหันไปด้านหลัง — วนอีกทางใช้:{" "}
+            วนขอบ 3 ชิ้น: ขวา → หลัง-ขวา → หลัง-ซ้าย → ขวา ส่วนขอบ<span className="text-white font-semibold">หน้ากับซ้ายอยู่นิ่ง</span>{" "}
+            — ถือขอบที่ถูกแล้วไว้ฝั่งหน้า/ซ้าย · วนชุดเดิมกลับทางใช้:{" "}
             <span className="alg-code text-violet-400">{M.epCCW}</span>{" "}
             (สูตรนี้อาจสลับมุมไปด้วย ไม่เป็นไร ขั้นถัดไปจัดมุมอยู่แล้ว)
           </p>
@@ -78,7 +79,8 @@ export default async function PageMegaminx() {
 
         <StepCard n={5} title="วางตำแหน่งมุม (CP)" accent="text-neon-pink">
           <p className="text-sm text-slate-300 leading-relaxed mb-3">
-            วนมุม 3 ชิ้นให้ถูกตำแหน่ง (ยังบิดผิดด้านได้ ไม่เป็นไร) — วนอีกทางใช้:{" "}
+            วนมุม 3 ชิ้นให้ถูกตำแหน่ง (ยังบิดผิดด้านได้ ไม่เป็นไร): หน้า-ซ้าย → ซ้าย → หลัง → หน้า-ซ้าย
+            ส่วนมุม<span className="text-white font-semibold">หน้า-ขวากับขวาอยู่นิ่ง</span> — วนชุดเดิมกลับทางใช้:{" "}
             <span className="alg-code text-neon-pink">{M.cpCCW}</span> · สูตรนี้ไม่แตะขอบที่จัดเสร็จแล้ว
           </p>
           <AlgCard alg={M.cpCW} puzzle="megaminx" diagramSvg={d.cpCW} accent="text-neon-pink" border="hover:border-neon-pink">
@@ -89,11 +91,15 @@ export default async function PageMegaminx() {
         <StepCard n={6} title="บิดมุมให้ถูกด้าน (CO)" accent="text-neon-pink">
           <p className="text-sm text-slate-300 leading-relaxed mb-3">
             ขั้นสุดท้าย! ถือมุมที่บิดผิดไว้ขวา-หน้า แล้วทำ{" "}
-            <span className="alg-code text-neon-pink">{M.co}</span> ซ้ำจนมุมนั้นถูกด้าน
-            จากนั้นหมุนเฉพาะชั้นบน (U) เอามุมผิดตัวถัดไปมาไว้ที่เดิมแล้วทำซ้ำ — เหมือน 3x3 เป๊ะ
-            (ระหว่างทำลูกจะดูพัง ไม่ต้องตกใจ พอครบทุกมุมจะกลับมาเองอัตโนมัติ)
+            <span className="alg-code text-neon-pink">{M.co}</span> ซ้ำจนมุมนั้นถูกด้าน (2 หรือ 4 รอบ)
+            จากนั้นหมุนเฉพาะชั้นบน (U) เอามุมผิดตัวถัดไปมาไว้ที่เดิมแล้วทำซ้ำ — หลักเดียวกับ R&apos; D&apos; R D ของ 3x3
+            (ระหว่างทำลูกจะดูพัง ไม่ต้องตกใจ พอครบทุกมุมจะกลับมาเองอัตโนมัติ) ·{" "}
+            <span className="alg-code text-neon-pink">FR</span> = หน้าล่างที่อยู่ติดทั้งหน้า F และหน้า R
+            (หน้าเฉียงล่างขวา-หน้า — ไม่ใช่หน้าก้นลูก)
           </p>
-          <div className="px-3 py-2 bg-slate-950 rounded-lg border border-slate-700 alg-code text-sm font-bold text-neon-pink w-fit">{M.co}</div>
+          <AlgCard alg={M.co} puzzle="megaminx" accent="text-neon-pink" border="hover:border-neon-pink">
+            <span className="text-xs text-slate-500 -mb-2">สูตรหลัก (กดดู 3D ว่า FR คือหน้าไหน)</span>
+          </AlgCard>
         </StepCard>
       </div>
       <PuzzleLinks current="megaminx" />

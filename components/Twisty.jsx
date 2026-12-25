@@ -8,7 +8,7 @@ const CUBE_PUZZLES = new Set(["2x2x2", "3x3x3", "4x4x4"]);
 
 /**
  * ครอบ <twisty-player> ของ cubing.js — 3D simulator สมจริง รองรับทุกลูก
- * puzzle: "3x3x3" | "2x2x2" | "4x4x4" | "pyraminx" | "megaminx"
+ * puzzle: "3x3x3" | "2x2x2" | "4x4x4" | "pyraminx" | "megaminx" | "skewb" | "square1" | "clock"
  * setupAnchor "end" = ตั้งเคสก่อนสูตร (state ก่อนเล่น = inverse ของ alg)
  * ลูกทรงลูกบาศก์จะถูกหมุนทั้งลูกให้สีด้านบนที่เลือกขึ้นบนอัตโนมัติ
  */
@@ -53,10 +53,10 @@ export default function Twisty({
       el.setAttribute("visualization", visualization);
       el.setAttribute("hint-facelets", hintFacelets);
       el.setAttribute("tempo-scale", tempo);
-      if (fullSetup) el.setAttribute("experimental-setup-alg", fullSetup);
-      else el.removeAttribute("experimental-setup-alg");
-      if (setupAnchor) el.setAttribute("experimental-setup-anchor", setupAnchor);
-      else el.removeAttribute("experimental-setup-anchor");
+      // ห้าม removeAttribute สองตัวนี้ — cubing.js จะรับเป็น null แล้วพัง (alg เป็น null / anchor ไม่เข้าเคสไหน)
+      // เช่นตอนสลับสีด้านบนเป็นขาว (rotation ว่าง) ขณะ player เปิดอยู่ จึงตั้งเป็นค่าว่าง/ค่า default แทน
+      el.setAttribute("experimental-setup-alg", fullSetup);
+      el.setAttribute("experimental-setup-anchor", setupAnchor || "start");
       if (isNew) holderRef.current.appendChild(el);
       // player 3D หลายตัวที่ init พร้อมกันบางตัวค้างไม่วาดจนกว่าจะมี attribute เปลี่ยน —
       // สะกิดซ้ำด้วยการ set ค่าเดิม (attributeChangedCallback ยิงเสมอ) เพื่อปลุกตัวที่ค้าง
