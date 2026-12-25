@@ -6,9 +6,14 @@ import Twisty from "@/components/Twisty";
 import { GhostButton, PlayerFrame } from "@/components/ui";
 import { releaseFocus } from "./useStopwatch";
 
-// วิธีถือลูกตอนหมุนตาม scramble (มาตรฐาน WCA) — ลูกที่เป็นค่าว่าง ให้ดูจากภาพหลัง scramble
-const DEFAULT_HOLD = "ขาวบน-เขียวหน้า";
-const HOLD_HINT = { pyram: "เขียวหน้า-เหลืองล่าง", skewb: "ขาวบน-เขียวหน้าซ้าย", clock: "ให้ 12 นาฬิกาอยู่บน", sq1: "" };
+// วิธีถือลูกตอนหมุนตาม scramble — ตามกติกา WCA ข้อ 4d (ฉบับ 1 เม.ย. 2026)
+const DEFAULT_HOLD = "ขาวบน-เขียวหน้า"; // 4d1: ลูก NxN และ Megaminx
+const HOLD_HINT = {
+  pyram: "เขียวหน้า-เหลืองล่าง",        // 4d2
+  sq1: "ให้สีเข้มกว่าอยู่ด้านหน้า",        // 4d3
+  clock: "ให้ 12 นาฬิกาอยู่บน หน้าไหนก็ได้", // 4d4
+  skewb: "ขาวบน-เขียวหน้าซ้าย",         // 4d5
+};
 
 const KIND = {
   wca: {
@@ -17,7 +22,7 @@ const KIND = {
   },
   local: {
     label: "สุ่มท่า (สำรอง)", className: "border-slate-600 text-slate-500",
-    title: "ตัวสุ่มมาตรฐานยังคำนวณไม่เสร็จหรือใช้ไม่ได้ในเบราว์เซอร์นี้ — ชุดนี้สุ่มท่าแบบธรรมดา ใช้ฝึกได้ตามปกติ",
+    title: "ตัวสุ่มมาตรฐานคำนวณนานเกินไปหรือใช้ไม่ได้ในเบราว์เซอร์นี้ — ชุดนี้สุ่มท่าแบบธรรมดา ใช้ฝึกได้ตามปกติ",
   },
 };
 

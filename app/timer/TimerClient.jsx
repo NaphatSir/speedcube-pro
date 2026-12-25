@@ -39,8 +39,7 @@ export default function TimerClient() {
   const scr = useScramble();
   const sessions = useSessions(scr.next); // โหลดเซสชันเสร็จ → สุ่ม scramble แรกของลูกที่เลือกค้างไว้
   const stopwatch = useStopwatch({
-    canStart: () => !!scr.scrambleRef.current,
-    onArm: scr.freeze,
+    canStart: () => !!scr.scrambleRef.current, // ระหว่างรอ scramble ยังเริ่มจับเวลาไม่ได้
     onStop: ms => {
       sessions.addSolve(ms, scr.scrambleRef.current);
       scr.next();
@@ -101,7 +100,7 @@ export default function TimerClient() {
       <p className="mt-4 text-[11px] text-slate-600 leading-relaxed">
         เวลาทั้งหมดเก็บไว้ในเบราว์เซอร์ของเครื่องนี้เท่านั้น ไม่ได้ส่งไปที่ไหน · ao5 / ao12 คิดแบบ WCA (ตัดครั้งที่ดีสุดและแย่สุดออกก่อนเฉลี่ย, DNF นับเป็นแย่สุด) ·
         scramble ใช้ตัวสุ่มมาตรฐาน WCA ของ cubing.js (3x3, 2x2, 4x4, Pyraminx, Skewb, Square-1 เป็นแบบ random-state เหมือนสนามแข่ง) —
-        ชุดที่ขึ้นป้าย &quot;สุ่มท่า (สำรอง)&quot; คือชุดที่ออกก่อนตัวสุ่มมาตรฐานจะคำนวณเสร็จ
+        ชุดที่ขึ้นป้าย &quot;สุ่มท่า (สำรอง)&quot; คือชุดที่ออกแทนเมื่อตัวสุ่มมาตรฐานคำนวณนานเกินไปหรือใช้ไม่ได้ในเบราว์เซอร์นี้
       </p>
     </div>
   );

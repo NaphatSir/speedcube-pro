@@ -38,7 +38,7 @@
 - **Framework:** [Next.js 16](https://nextjs.org/) (App Router, React 19)
 - **Styling:** [Tailwind CSS 4](https://tailwindcss.com/)
 - **3D Engine:** [cubing.js](https://js.cubing.net/cubing/) (`<twisty-player>`)
-- **Custom Logic & Engine:** เอนจิน 3x3 ใน `lib/cube.mjs` คำนวณแผนภาพ SVG และทดสอบความถูกต้องของสูตร · `lib/kdiagram.mjs` วาดแผนภาพลูกอื่นฝั่งเซิร์ฟเวอร์จาก KPuzzle · **Scramble:** ตัวสุ่มของ `cubing/scramble` คำนวณใน module worker ซึ่ง bundler ของ Next แพ็กไม่ได้ — `scripts/vendor-cubing.mjs` จึงคัดลอกไฟล์ชุดนั้นไปไว้ที่ `public/vendor/cubing` ให้เบราว์เซอร์โหลดตรง ๆ (`lib/wcaScramble.mjs`) โดยมี `lib/scramble.mjs` (random-move เขียนเอง) ออก scramble ให้ก่อนระหว่างรอและเป็นตัวสำรอง
+- **Custom Logic & Engine:** เอนจิน 3x3 ใน `lib/cube.mjs` คำนวณแผนภาพ SVG และทดสอบความถูกต้องของสูตร · `lib/kdiagram.mjs` วาดแผนภาพลูกอื่นฝั่งเซิร์ฟเวอร์จาก KPuzzle · **Scramble:** ตัวสุ่มของ `cubing/scramble` คำนวณใน module worker ซึ่ง bundler ของ Next แพ็กไม่ได้ — `scripts/vendor-cubing.mjs` จึงคัดลอกไฟล์ชุดนั้นไปไว้ที่ `public/vendor/cubing` ให้เบราว์เซอร์โหลดตรง ๆ (`lib/wcaScramble.mjs`) โดยมี `lib/scramble.mjs` (random-move เขียนเอง) เป็นตัวสำรองเมื่อตัวหลักช้าเกินไปหรือโหลดไม่ได้
 - **Testing:** สคริปต์ Node.js ธรรมดา 3 ไฟล์ใน `tests/` (`npm test`) · **Lint:** ESLint (`npm run lint`)
 
 ---

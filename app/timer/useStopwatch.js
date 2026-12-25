@@ -14,18 +14,17 @@ export const releaseFocus = fn => e => { e.currentTarget.blur(); fn(e); };
  * ตัวจับเวลาแบบสนามแข่ง: idle → holding (กดค้าง) → ready (ค้างครบ ปล่อยได้) → running → idle
  * ควบคุมด้วย Spacebar หรือกด/แตะที่กรอบ (panelProps) · ระหว่างเวลาเดิน กดปุ่มใดก็ได้เพื่อหยุด
  *   canStart()  ยอมให้เริ่มกดค้างหรือไม่ (เช่น ยังไม่มี scramble = ยังไม่ให้เริ่ม)
- *   onArm()     เริ่มกดค้างแล้ว
  *   onStop(ms)  หยุดเวลาแล้ว — ms ตัดเศษแบบ WCA มาให้แล้ว
  */
-export function useStopwatch({ canStart, onArm, onStop }) {
+export function useStopwatch({ canStart, onStop }) {
   const [phase, setPhase] = useState("idle");
   const [elapsed, setElapsed] = useState(0);
   // ตัวฟังคีย์บอร์ดต้องอ่านค่า "ล่าสุดเสมอ" โดยไม่ผูก listener ใหม่ทุก render — จึงเก็บใน ref
   const phaseRef = useRef("idle");
   const startRef = useRef(0);
   const holdTimer = useRef(null);
-  const handlers = useRef({ canStart, onArm, onStop });
-  useEffect(() => { handlers.current = { canStart, onArm, onStop }; });
+  const handlers = useRef({ canStart, onStop });
+  useEffect(() => { handlers.current = { canStart, onStop }; });
 
   const go = useCallback(p => { phaseRef.current = p; setPhase(p); }, []);
 
@@ -40,7 +39,6 @@ export function useStopwatch({ canStart, onArm, onStop }) {
   const press = useCallback(() => {
     if (phaseRef.current === "running") { finish(); return; }
     if (phaseRef.current !== "idle" || !handlers.current.canStart()) return;
-    handlers.current.onArm?.();
     go("holding");
     holdTimer.current = setTimeout(() => { if (phaseRef.current === "holding") go("ready"); }, HOLD_MS);
   }, [finish, go]);
