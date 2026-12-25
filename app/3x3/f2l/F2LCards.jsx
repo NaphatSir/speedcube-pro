@@ -6,10 +6,27 @@ import { f2lMiniState, colorizeText, contentMap } from "@/lib/cube.mjs";
 import MiniCube from "@/components/MiniCube";
 import AlgCard from "@/components/AlgCard";
 import { useTopColor } from "@/components/TopColor";
+import { ChipGroup, Segmented } from "@/components/ui";
+
+const ALL = "ทั้งหมด";
+const SETS = [
+  { id: "basic", label: "🎯 ชุดเริ่มต้น (11 เคส)" },
+  { id: "full", label: "🏆 Full F2L (41 เคส)" },
+  { id: "xtra", label: "🔥 Advanced+Expert (53 เคส)" },
+];
 
 // สภาพเคสจิ๋วของแต่ละสูตร — memo ตามชุดเคส+สีบน จะได้ไม่คำนวณใหม่ทุก re-render
 function useMiniStates(list, top) {
   return useMemo(() => new Map(list.map(f => [f.name, f2lMiniState(f.alg, top)])), [list, top]);
+}
+
+function CaseThumb({ state, name }) {
+  return (
+    <div className="text-center shrink-0">
+      <MiniCube state={state} size={46} title={`เคสตัวอย่างของ ${name}`} />
+      <span className="text-[10px] text-slate-500 block -mt-1">เคสตัวอย่าง</span>
+    </div>
+  );
 }
 
 function Cards({ list, top, m }) {
@@ -23,10 +40,7 @@ function Cards({ list, top, m }) {
               <h3 className="font-bold text-white mb-1">{colorizeText(f.name, m)}</h3>
               <p className="text-xs text-slate-400">{colorizeText(f.desc, m)}</p>
             </div>
-            <div className="text-center shrink-0">
-              <MiniCube state={states.get(f.name)} size={46} title={`เคสตัวอย่างของ ${f.name}`} />
-              <span className="text-[10px] text-slate-500 block -mt-1">เคสตัวอย่าง</span>
-            </div>
+            <CaseThumb state={states.get(f.name)} name={f.name} />
           </div>
         </AlgCard>
       ))}
@@ -54,20 +68,13 @@ export function F2LAdvSection() {
 // ตารางเคสแบบกรองตามหมวด + แผนภาพเคสต่อการ์ด (ใช้ทั้งชุด 41 และชุด Advanced/Expert)
 function F2LFullBrowser({ cases }) {
   const { top } = useTopColor();
-  const [filter, setFilter] = useState("ทั้งหมด");
-  const cats = useMemo(() => ["ทั้งหมด", ...new Set(cases.map(c => c.cat))], [cases]);
+  const [filter, setFilter] = useState(ALL);
+  const cats = useMemo(() => [ALL, ...new Set(cases.map(c => c.cat))], [cases]);
   const states = useMiniStates(cases, top);
-  const list = cases.filter(c => filter === "ทั้งหมด" || c.cat === filter);
+  const list = cases.filter(c => filter === ALL || c.cat === filter);
   return (
     <div>
-      <div className="flex flex-wrap gap-2 mb-4" role="group" aria-label="กรองตามหมวด">
-        {cats.map(cat => (
-          <button key={cat} onClick={() => setFilter(cat)} aria-pressed={cat === filter}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition ${
-              cat === filter ? "bg-white text-slate-950 border-white" : "border-slate-600 text-slate-400 hover:border-slate-400 hover:text-white"
-            }`}>{cat}</button>
-        ))}
-      </div>
+      <ChipGroup label="กรองตามหมวด" options={cats} value={filter} onChange={setFilter} className="mb-4" />
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         {list.map(f => (
           <AlgCard key={f.name} alg={f.alg} accent="text-neon-green" border="hover:border-neon-green">
@@ -76,10 +83,7 @@ function F2LFullBrowser({ cases }) {
                 <h3 className="font-bold text-white mb-1">{f.name}</h3>
                 <span className="px-2 py-0.5 rounded-md border border-slate-600 text-[10px] text-slate-400">{f.cat}</span>
               </div>
-              <div className="text-center shrink-0">
-                <MiniCube state={states.get(f.name)} size={46} title={`เคสตัวอย่างของ ${f.name}`} />
-                <span className="text-[10px] text-slate-500 block -mt-1">เคสตัวอย่าง</span>
-              </div>
+              <CaseThumb state={states.get(f.name)} name={f.name} />
             </div>
           </AlgCard>
         ))}
@@ -91,17 +95,9 @@ function F2LFullBrowser({ cases }) {
 // สวิตช์ชุด F2L: เริ่มต้น (5 พื้นฐาน + 6 ขั้นสูง) / Full 41 มาตรฐาน / Advanced+Expert 53 (ชิ้นคาผิดสล็อต)
 export function F2LSwitch() {
   const [mode, setMode] = useState("basic");
-  const btn = active =>
-    `flex-1 py-2.5 px-3 rounded-xl font-bold text-sm transition ${
-      active ? "bg-neon-green text-slate-950" : "text-slate-400 hover:text-white"
-    }`;
   return (
     <div>
-      <div role="group" aria-label="เลือกชุดสูตร F2L" className="flex flex-wrap gap-2 mb-5 bg-slate-900 border border-slate-700 rounded-2xl p-1.5 max-w-3xl">
-        <button onClick={() => setMode("basic")} aria-pressed={mode === "basic"} className={btn(mode === "basic")}>🎯 ชุดเริ่มต้น (11 เคส)</button>
-        <button onClick={() => setMode("full")} aria-pressed={mode === "full"} className={btn(mode === "full")}>🏆 Full F2L (41 เคส)</button>
-        <button onClick={() => setMode("xtra")} aria-pressed={mode === "xtra"} className={btn(mode === "xtra")}>🔥 Advanced+Expert (53 เคส)</button>
-      </div>
+      <Segmented label="เลือกชุดสูตร F2L" options={SETS} value={mode} onChange={setMode} activeClass="bg-neon-green" className="mb-5 max-w-3xl" />
       {mode === "full" && (
         <>
           <p className="text-xs text-slate-500 mb-4">

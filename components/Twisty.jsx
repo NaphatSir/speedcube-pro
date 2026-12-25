@@ -3,8 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTopColor } from "./TopColor";
 import { TOP_ROT } from "@/lib/cube.mjs";
-
-const CUBE_PUZZLES = new Set(["2x2x2", "3x3x3", "4x4x4", "5x5x5", "6x6x6", "7x7x7"]);
+import { isCubePuzzle } from "@/lib/data.mjs";
 
 /**
  * ครอบ <twisty-player> ของ cubing.js — 3D simulator สมจริง รองรับทุกลูก
@@ -30,7 +29,7 @@ export default function Twisty({
   const { top } = useTopColor();
   // หมุนทั้งลูกให้สีที่เลือกขึ้นบน (เฉพาะลูกทรงลูกบาศก์) — ใส่รวมกับ setup ของเคส
   // fixedOrientation = ไม่หมุนตามสีที่เลือก (เช่นภาพ scramble ที่ต้องถือแบบมาตรฐาน ขาวบน-เขียวหน้า เสมอ)
-  const rot = CUBE_PUZZLES.has(puzzle) && !fixedOrientation ? TOP_ROT[top] || "" : "";
+  const rot = isCubePuzzle(puzzle) && !fixedOrientation ? TOP_ROT[top] || "" : "";
   const fullSetup = [rot, setupAlg].filter(Boolean).join(" ");
 
   useEffect(() => {

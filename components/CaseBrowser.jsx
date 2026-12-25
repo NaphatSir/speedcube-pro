@@ -6,8 +6,14 @@ import { ollDiagramSVG, pllDiagramSVG, colorizeText, contentMap, aufVariant, AUF
 import SvgHtml from "./SvgHtml";
 import Twisty from "./Twisty";
 import { useTopColor, TopColorPicker } from "./TopColor";
+import { AlgBox, ChipGroup, PlayerFrame, Segmented, Toggle3DButton } from "./ui";
 
 const ALL = "ทั้งหมด";
+const ACCENT = {
+  yellow: { text: "text-neon-yellow", hover: "hover:border-neon-yellow", border: "border-neon-yellow", solid: "bg-neon-yellow" },
+  pink: { text: "text-neon-pink", hover: "hover:border-neon-pink", border: "border-neon-pink", solid: "bg-neon-pink" },
+};
+const badgeClass = cat => (COLOR_CLASS[CAT_COLORS[cat]] || COLOR_CLASS.yellow).badge;
 const MODES = [
   { id: "table", label: "📋 ตารางสูตร" },
   { id: "flash", label: "🃏 Flashcard" },
@@ -45,9 +51,7 @@ export default function CaseBrowser({ cases, kind = "oll", accent = "yellow" }) 
   const inCat = cat => cases.filter(c => cat === ALL || c.cat === cat);
   const list = inCat(filter);
   const flash = mode === "flash";
-  const acc = accent === "yellow"
-    ? { text: "text-neon-yellow", hover: "hover:border-neon-yellow", border: "border-neon-yellow", solid: "bg-neon-yellow" }
-    : { text: "text-neon-pink", hover: "hover:border-neon-pink", border: "border-neon-pink", solid: "bg-neon-pink" };
+  const acc = ACCENT[accent] || ACCENT.pink;
 
   const changeMode = next => {
     setMode(next);
@@ -81,22 +85,8 @@ export default function CaseBrowser({ cases, kind = "oll", accent = "yellow" }) 
     <div>
       <TopColorPicker />
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <div className="flex flex-wrap gap-2" role="group" aria-label="กรองตามหมวด">
-          {cats.map(cat => (
-            <button key={cat} onClick={() => changeFilter(cat)} aria-pressed={cat === filter}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition ${
-                cat === filter ? "bg-white text-slate-950 border-white" : "border-slate-600 text-slate-400 hover:border-slate-400 hover:text-white"
-              }`}>{cat}</button>
-          ))}
-        </div>
-        <div className="flex gap-1 bg-slate-900 border border-slate-700 rounded-xl p-1" role="group" aria-label="โหมดการแสดงผล">
-          {MODES.map(md => (
-            <button key={md.id} onClick={() => changeMode(md.id)} aria-pressed={mode === md.id}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
-                mode === md.id ? `${acc.solid} text-slate-950` : "text-slate-400 hover:text-white"
-              }`}>{md.label}</button>
-          ))}
-        </div>
+        <ChipGroup label="กรองตามหมวด" options={cats} value={filter} onChange={changeFilter} />
+        <Segmented label="โหมดการแสดงผล" options={MODES} value={mode} onChange={changeMode} activeClass={acc.solid} size="sm" />
       </div>
 
       {mode === "quiz" && quizCase && (
@@ -116,22 +106,19 @@ export default function CaseBrowser({ cases, kind = "oll", accent = "yellow" }) 
             ) : (
               <>
                 <h3 className={`font-bold text-lg ${acc.text}`}>{quizCase.name}</h3>
-                <span className={`px-2.5 py-0.5 rounded-md border text-[11px] font-semibold ${(COLOR_CLASS[CAT_COLORS[quizCase.cat]] || COLOR_CLASS.yellow).badge}`}>{quizCase.cat}</span>
+                <span className={`px-2.5 py-0.5 rounded-md border text-[11px] font-semibold ${badgeClass(quizCase.cat)}`}>{quizCase.cat}</span>
                 <p className="text-xs text-slate-400 text-center">
                   {quizPre
                     ? <>มุมนี้ต้องหมุน <span className="alg-code text-white font-bold">{quizPre}</span> ก่อน ให้ตรงกับภาพในตาราง แล้วทำสูตร</>
                     : <>มุมนี้ตรงกับภาพในตารางพอดี ทำสูตรได้เลย</>}
                 </p>
-                <div className={`px-3 py-2 bg-slate-950 rounded-lg border border-slate-700 alg-code text-sm font-bold text-center w-full break-words ${acc.text}`}>{quizCase.alg}</div>
+                <AlgBox alg={quizCase.alg} accent={acc.text} size="text-sm" className="text-center w-full" />
                 {quizCase.note && <p className="text-[11px] text-slate-500 text-center">{colorizeText(quizCase.note, m)}</p>}
-                <button onClick={() => setQuiz({ ...quiz, show3d: !quiz.show3d })} aria-expanded={quiz.show3d}
-                  className="px-3 py-1.5 rounded-lg border border-slate-600 text-[11px] text-slate-300 hover:border-neon-cyan hover:text-neon-cyan transition">
-                  {quiz.show3d ? "✕ ปิด 3D" : "▶ ดูท่าบนคิวบ์ 3D"}
-                </button>
+                <Toggle3DButton open={quiz.show3d} onToggle={() => setQuiz({ ...quiz, show3d: !quiz.show3d })} />
                 {quiz.show3d && (
-                  <div className="h-56 w-full rounded-xl border border-slate-800 bg-slate-950/60">
+                  <PlayerFrame>
                     <Twisty alg={aufVariant(quizCase.alg, quiz.auf)} setupAnchor="end" />
-                  </div>
+                  </PlayerFrame>
                 )}
                 <div className="flex flex-wrap justify-center gap-3 pt-1">
                   <button onClick={() => answer(true)}
@@ -161,7 +148,6 @@ export default function CaseBrowser({ cases, kind = "oll", accent = "yellow" }) 
       {mode !== "quiz" && (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {list.map(c => {
-            const cc = COLOR_CLASS[CAT_COLORS[c.cat]] || COLOR_CLASS.yellow;
             const showing3d = open3d === c.name;
             const isFlipped = flash && flipped.has(c.name);
             // โหมด Flashcard: ทั้งการ์ดคือปุ่มเดียว — ใช้คีย์บอร์ดได้ (Tab แล้วกด Enter / Space)
@@ -178,21 +164,18 @@ export default function CaseBrowser({ cases, kind = "oll", accent = "yellow" }) 
                     className={`flip-face bg-slate-900/80 border border-slate-700 rounded-2xl p-5 ${acc.hover} transition h-full flex flex-col items-center justify-center gap-3`}>
                     <SvgHtml svg={diagrams.get(c.name)} label={`แผนภาพเคส ${c.name}`} />
                     <h3 className="font-bold text-white text-center">{c.name}</h3>
-                    <span className={`px-2.5 py-0.5 rounded-md border text-[11px] font-semibold ${cc.badge}`}>{c.cat}</span>
+                    <span className={`px-2.5 py-0.5 rounded-md border text-[11px] font-semibold ${badgeClass(c.cat)}`}>{c.cat}</span>
                     {flash ? (
                       <p className="text-[11px] text-slate-500">คลิก หรือกด Enter เพื่อดูสูตร</p>
                     ) : (
                       <>
-                        <div className={`px-3 py-2 bg-slate-950 rounded-lg border border-slate-700 alg-code text-xs font-bold text-center w-full break-words ${acc.text}`}>{c.alg}</div>
+                        <AlgBox alg={c.alg} accent={acc.text} className="text-center w-full" />
                         {c.note && <p className="text-[11px] text-slate-500 text-center">{colorizeText(c.note, m)}</p>}
-                        <button onClick={() => setOpen3d(showing3d ? null : c.name)} aria-expanded={showing3d}
-                          className="px-3 py-1.5 rounded-lg border border-slate-600 text-[11px] text-slate-300 hover:border-neon-cyan hover:text-neon-cyan transition">
-                          {showing3d ? "✕ ปิด 3D" : "▶ ดูท่าบนคิวบ์ 3D"}
-                        </button>
+                        <Toggle3DButton open={showing3d} onToggle={() => setOpen3d(showing3d ? null : c.name)} />
                         {showing3d && (
-                          <div className="h-56 w-full rounded-xl border border-slate-800 bg-slate-950/60">
+                          <PlayerFrame>
                             <Twisty alg={c.alg} setupAnchor="end" />
-                          </div>
+                          </PlayerFrame>
                         )}
                       </>
                     )}
