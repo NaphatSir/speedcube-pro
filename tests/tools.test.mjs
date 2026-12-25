@@ -1,6 +1,11 @@
 /* ตรวจเครื่องมือฝึก (หน้า Timer): ตัวสุ่ม scramble ทุกลูกกับ KPuzzle ของ cubing.js + สถิติเวลา */
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { puzzles } from "cubing/puzzles";
 import { Alg } from "cubing/alg";
+import { vendorCubing } from "../scripts/vendor-cubing.mjs";
 import { PUZZLES } from "../lib/data.mjs";
 import {
   generateScramble, SCRAMBLE_EVENTS, cubeScramble, square1Scramble,
@@ -98,6 +103,45 @@ for (const p of PUZZLES) {
     if (ok) legal++;
   }
   assert(legal === N && slashes === N * 14, `square1: slash ถูกกติกาทุกจังหวะ (${legal}/${N} ชุด, ${slashes} slash)`);
+}
+
+/* ---------- scramble มาตรฐาน WCA: ชุดไฟล์ cubing.js ที่คัดลอกไปเสิร์ฟเอง ต้องโหลดได้และสุ่มได้จริงทุกลูก ----------
+   เบราว์เซอร์โหลดไฟล์ชุดนี้ตรง ๆ (ไม่ผ่าน bundler) — เทสต์ทำแบบเดียวกันด้วย import จาก path ของไฟล์
+   ถ้า cubing.js รุ่นใหม่เพิ่ม import ที่สคริปต์ไม่รู้จัก หรือย้ายไฟล์ worker จะพังตรงนี้ก่อนขึ้นเว็บ */
+{
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sc-vendor-"));
+  let built = null, error = "";
+  try { built = vendorCubing(dir); } catch (e) { error = e.message; }
+  assert(built && built.files.includes("scramble/index.js") && built.files.includes("chunks/search-worker-entry.js"),
+    `vendor cubing.js: คัดลอกครบ มีทั้งตัวสุ่มและไฟล์ worker (${built?.files.length ?? 0} ไฟล์)${error ? "  " + error : ""}`);
+  if (built) {
+    // ต้องไม่เหลือ import ชื่อแพ็กเกจเปล่า ๆ — เบราว์เซอร์ (โดยเฉพาะใน worker) หาไม่เจอ
+    const bare = [];
+    const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
+    for (const f of walk(dir).filter(f => f.endsWith(".js"))) {
+      const code = fs.readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+      for (const m of code.matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)"([^"\n]+)"/g)) if (!m[1].startsWith(".")) bare.push(`${path.basename(f)}: ${m[1]}`);
+    }
+    assert(bare.length === 0, `vendor cubing.js: ไม่เหลือ import ที่เบราว์เซอร์หาไม่เจอ${bare.length ? "  " + bare.slice(0, 3).join(", ") : ""}`);
+
+    let ok = 0;
+    const failed = [];
+    try {
+      const { randomScrambleForEvent } = await import(pathToFileURL(path.join(dir, "scramble/index.js")).href);
+      const { setSearchDebug } = await import(pathToFileURL(path.join(dir, "search/index.js")).href);
+      setSearchDebug({ logPerf: false });
+      for (const p of PUZZLES) {
+        try {
+          const scr = (await randomScrambleForEvent(p.event)).toString();
+          const kp = await puzzles[p.twisty].kpuzzle();
+          if (kp.defaultPattern().applyAlg(new Alg(scr)).isIdentical(kp.defaultPattern())) throw new Error("ลูกยัง solved");
+          ok++;
+        } catch (e) { failed.push(`${p.label}: ${e.message}`); }
+      }
+    } catch (e) { failed.push(`โหลดโมดูลไม่ได้: ${e.message}`); }
+    assert(ok === PUZZLES.length, `vendor cubing.js: สุ่ม scramble มาตรฐาน WCA ผ่าน worker ได้ครบทุกลูก (${ok}/${PUZZLES.length})${failed.length ? "  " + failed.join(" | ").slice(0, 200) : ""}`);
+  }
+  fs.rmSync(dir, { recursive: true, force: true });
 }
 
 /* ---------- สถิติเวลา ---------- */

@@ -1,6 +1,8 @@
 node_modules/
 .next/
 out/
+# สร้างอัตโนมัติจาก node_modules/cubing โดย scripts/vendor-cubing.mjs (รันทุกครั้งที่ npm run dev / build)
+public/vendor/
 .env*
 *.tsbuildinfo
 .DS_Store

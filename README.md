@@ -26,7 +26,7 @@
 - 🎨 **เลือกสีด้านบนได้ 6 สี:** แผนภาพ ข้อความที่อ้างสี และลูก 3D เปลี่ยนตามสีที่เลือก (จำค่าไว้ในเบราว์เซอร์)
 - 🎴 **Interactive Flashcard Mode:** โหมดซ้อมจำสูตร (OLL / PLL) สำหรับเปิดการ์ดเพื่อเช็กความถูกต้อง
 - 🎲 **โหมดฝึกสุ่มเคส (OLL / PLL):** สุ่มเคสพร้อมสุ่มมุมมอง (AUF) เหมือนเจอเคสจริง กดเฉลยแล้วบอกว่าต้องหมุนชั้นบนก่อนกี่จังหวะ — เคสที่ยังจำไม่ได้จะวนกลับมาบ่อยขึ้น
-- ⏱ **Timer + Scramble ทุกลูก:** สุ่ม scramble ได้ครบ 11 ลูก จับเวลาด้วย Spacebar หรือแตะจอ คิด ao5 / ao12 แบบ WCA (+2 / DNF) เก็บสถิติแยกตามลูกไว้ในเบราว์เซอร์
+- ⏱ **Timer + Scramble ทุกลูก:** scramble มาตรฐาน WCA ครบ 11 ลูก (3x3, 2x2, 4x4, Pyraminx, Skewb, Square-1 เป็นแบบ random-state เหมือนสนามแข่ง) จับเวลาด้วย Spacebar หรือแตะจอ คิด ao5 / ao12 แบบ WCA (+2 / DNF) เก็บสถิติแยกตามลูกไว้ในเบราว์เซอร์
 - ♿ **ใช้คีย์บอร์ดและ Screen Reader ได้:** การ์ด Flashcard / ตัวกรอง / สวิตช์ทุกตัวกดด้วยคีย์บอร์ดได้ มี `aria-*` ครบ, skip link, กรอบโฟกัส และรองรับ `prefers-reduced-motion`
 - ⚡ **Automated Validation:** `npm test` ตรวจสูตร 3x3 ด้วยเอนจิน `lib/cube.mjs`, ตรวจลูกอื่นทุกลูกด้วย KPuzzle ของ `cubing.js` (รวมถึงว่าชื่อเคส/คำอธิบายบนหน้าเว็บตรงกับผลจริง) และตรวจตัวสุ่ม scramble + สถิติของ Timer
 - 🚀 **SEO & Performance Optimized:** Static Site Generation (SSG) แยก Route ชัดเจน พร้อม Dynamic Sitemap และ OpenGraph Meta ในตัว
@@ -38,7 +38,7 @@
 - **Framework:** [Next.js 16](https://nextjs.org/) (App Router, React 19)
 - **Styling:** [Tailwind CSS 4](https://tailwindcss.com/)
 - **3D Engine:** [cubing.js](https://js.cubing.net/cubing/) (`<twisty-player>`)
-- **Custom Logic & Engine:** เอนจิน 3x3 ใน `lib/cube.mjs` คำนวณแผนภาพ SVG และทดสอบความถูกต้องของสูตร · `lib/kdiagram.mjs` วาดแผนภาพลูกอื่นฝั่งเซิร์ฟเวอร์จาก KPuzzle · `lib/scramble.mjs` ตัวสุ่ม scramble ที่เขียนเอง (แบบ random-move — `cubing/scramble` ใช้ module worker ซึ่งสร้างไม่ขึ้นใน bundle ของ Next)
+- **Custom Logic & Engine:** เอนจิน 3x3 ใน `lib/cube.mjs` คำนวณแผนภาพ SVG และทดสอบความถูกต้องของสูตร · `lib/kdiagram.mjs` วาดแผนภาพลูกอื่นฝั่งเซิร์ฟเวอร์จาก KPuzzle · **Scramble:** ตัวสุ่มของ `cubing/scramble` คำนวณใน module worker ซึ่ง bundler ของ Next แพ็กไม่ได้ — `scripts/vendor-cubing.mjs` จึงคัดลอกไฟล์ชุดนั้นไปไว้ที่ `public/vendor/cubing` ให้เบราว์เซอร์โหลดตรง ๆ (`lib/wcaScramble.mjs`) โดยมี `lib/scramble.mjs` (random-move เขียนเอง) ออก scramble ให้ก่อนระหว่างรอและเป็นตัวสำรอง
 - **Testing:** สคริปต์ Node.js ธรรมดา 3 ไฟล์ใน `tests/` (`npm test`) · **Lint:** ESLint (`npm run lint`)
 
 ---
@@ -57,7 +57,7 @@ speedcube-pro/
 │   ├── skewb/            # คู่มือ Skewb
 │   ├── square1/          # คู่มือ Square-1
 │   ├── clock/            # คู่มือ Rubik's Clock
-│   ├── timer/            # ตัวจับเวลา + Scramble (TimerClient.jsx)
+│   ├── timer/            # ตัวจับเวลา + Scramble (useStopwatch / useScramble / useSessions + หน้าจอ)
 │   ├── globals.css       # Global styles & Tailwind CSS v4 imports
 │   ├── layout.jsx        # Root Layout & Navigation
 │   ├── page.jsx          # Home / Redirect Handler
@@ -76,18 +76,22 @@ speedcube-pro/
 │   ├── SubNav.jsx        # Sub Navigation (3x3 Tabs)
 │   ├── SvgHtml.jsx       # วาง SVG ที่เอนจินสร้างลงหน้า
 │   ├── TopColor.jsx      # ตัวเลือกสีด้านบน + แปลคำเรียกสีในข้อความ
-│   └── Twisty.jsx        # Wrapper component สำหรับ cubing.js <twisty-player>
+│   ├── Twisty.jsx        # Wrapper component สำหรับ cubing.js <twisty-player>
+│   └── ui.jsx            # ชิ้นส่วนที่ใช้ซ้ำ: ปุ่มกรอง, สวิตช์แถบ, กล่องสูตร, กรอบแผนภาพ/ตัวเล่น 3D
 ├── lib/                  # Core Utilities & Data
 │   ├── cube.mjs          # เอนจินคำนวณ State ของรูบิค 3x3 + ตัววาดแผนภาพ SVG
 │   ├── data.mjs          # ข้อมูลสูตรทั้งหมดทุกลูก
 │   ├── kdiagram.mjs      # แผนภาพลูกอื่น (KPuzzle + เทมเพลต SVG ของ cubing.js)
-│   ├── scramble.mjs      # ตัวสุ่ม scramble ทุกลูก (random-move)
+│   ├── scramble.mjs      # ตัวสุ่ม scramble สำรองทุกลูก (random-move ทำงานทันที)
+│   ├── wcaScramble.mjs   # scramble มาตรฐาน WCA จาก cubing.js (โหลดจาก public/vendor คำนวณล่วงหน้าเข้าคิว)
 │   ├── timer.mjs         # สถิติเวลา: ao5 / ao12 / best / mean, +2 / DNF
 │   └── site.mjs          # URL ของเว็บ + metadata ต่อหน้า (OG/Twitter)
+├── scripts/
+│   └── vendor-cubing.mjs # คัดลอกตัวสุ่มของ cubing.js ไป public/vendor/cubing (รันเองตอน dev / build)
 └── tests/                # Automated Tests
     ├── engine.test.mjs   # ตรวจสูตร 3x3 ทั้งหมดกับเอนจิน + ข้อความ Beginner ทีละขั้น
     ├── kpuzzle.test.mjs  # ตรวจสูตรลูกอื่นกับ KPuzzle (ลูกจำลองจริง) รวม 5x5-7x7
-    └── tools.test.mjs    # ตรวจตัวสุ่ม scramble ทุกลูกกับ KPuzzle + สถิติของ Timer
+    └── tools.test.mjs    # ตรวจตัวสุ่ม scramble ทั้งสองตัวทุกลูกกับ KPuzzle + สถิติของ Timer
 ```
 
 ---
@@ -125,6 +129,8 @@ npm install
 npm run dev
 ```
 เปิดเบราว์เซอร์ไปที่ `http://localhost:3000`
+
+> `npm run dev` และ `npm run build` จะรัน `scripts/vendor-cubing.mjs` ให้ก่อนเสมอ (สร้าง `public/vendor/cubing` ซึ่งไม่เก็บใน git) — ถ้าเรียก `next dev` ตรง ๆ โดยไม่มีโฟลเดอร์นี้ หน้า Timer ยังใช้ได้ แต่จะได้ scramble แบบสำรอง
 
 ### 3. ทดสอบสูตรและเอนจิน (Automated Testing)
 ```bash

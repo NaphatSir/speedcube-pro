@@ -3,11 +3,12 @@
   "version": "2.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "vendor": "node scripts/vendor-cubing.mjs",
+    "dev": "npm run vendor && next dev",
+    "build": "npm run vendor && next build",
     "start": "next start",
     "test": "node tests/engine.test.mjs && node tests/kpuzzle.test.mjs && node tests/tools.test.mjs",
-    "lint": "eslint app components lib tests"
+    "lint": "eslint app components lib tests scripts"
   },
   "dependencies": {
     "cubing": "^0.63.3",
