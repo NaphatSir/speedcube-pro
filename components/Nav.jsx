@@ -17,6 +17,7 @@ export const TABS = [
   { href: "/skewb", label: "Skewb" },
   { href: "/square1", label: "Square-1" },
   { href: "/clock", label: "Clock" },
+  { href: "/timer", label: "⏱ Timer" },
 ];
 
 export const LAST_TAB_KEY = "sc:last-tab";

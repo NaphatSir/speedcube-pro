@@ -41,6 +41,12 @@ export default function Home() {
           <Link href="/3x3" className="px-6 py-3 rounded-xl bg-neon-green/10 border border-neon-green text-neon-green font-semibold hover:bg-neon-green hover:text-slate-950 transition">
             🎯 เริ่มจากมือใหม่ (3x3)
           </Link>
+          <Link href="/timer" className="px-6 py-3 rounded-xl bg-neon-cyan/10 border border-neon-cyan text-neon-cyan font-semibold hover:bg-neon-cyan hover:text-slate-950 transition">
+            ⏱ จับเวลา + Scramble
+          </Link>
+          <Link href="/3x3/pll" className="px-6 py-3 rounded-xl bg-neon-pink/10 border border-neon-pink text-neon-pink font-semibold hover:bg-neon-pink hover:text-slate-950 transition">
+            🎲 ฝึกสุ่มเคส OLL / PLL
+          </Link>
         </div>
       </section>
 

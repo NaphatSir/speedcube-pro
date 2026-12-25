@@ -10,7 +10,7 @@ const CUBE_PUZZLES = new Set(["2x2x2", "3x3x3", "4x4x4", "5x5x5", "6x6x6", "7x7x
  * ครอบ <twisty-player> ของ cubing.js — 3D simulator สมจริง รองรับทุกลูก
  * puzzle: "3x3x3" | "2x2x2" | "4x4x4" | "5x5x5" | "6x6x6" | "7x7x7" | "pyraminx" | "megaminx" | "skewb" | "square1" | "clock"
  * setupAnchor "end" = ตั้งเคสก่อนสูตร (state ก่อนเล่น = inverse ของ alg)
- * ลูกทรงลูกบาศก์จะถูกหมุนทั้งลูกให้สีด้านบนที่เลือกขึ้นบนอัตโนมัติ
+ * ลูกทรงลูกบาศก์จะถูกหมุนทั้งลูกให้สีด้านบนที่เลือกขึ้นบนอัตโนมัติ (ปิดได้ด้วย fixedOrientation)
  */
 export default function Twisty({
   puzzle = "3x3x3",
@@ -21,6 +21,7 @@ export default function Twisty({
   visualization = "3D",
   hintFacelets = "floating",
   tempo = "1.2",
+  fixedOrientation = false,
   className = "",
 }) {
   const holderRef = useRef(null);
@@ -28,7 +29,8 @@ export default function Twisty({
   const [loading, setLoading] = useState(true);
   const { top } = useTopColor();
   // หมุนทั้งลูกให้สีที่เลือกขึ้นบน (เฉพาะลูกทรงลูกบาศก์) — ใส่รวมกับ setup ของเคส
-  const rot = CUBE_PUZZLES.has(puzzle) ? TOP_ROT[top] || "" : "";
+  // fixedOrientation = ไม่หมุนตามสีที่เลือก (เช่นภาพ scramble ที่ต้องถือแบบมาตรฐาน ขาวบน-เขียวหน้า เสมอ)
+  const rot = CUBE_PUZZLES.has(puzzle) && !fixedOrientation ? TOP_ROT[top] || "" : "";
   const fullSetup = [rot, setupAlg].filter(Boolean).join(" ");
 
   useEffect(() => {
