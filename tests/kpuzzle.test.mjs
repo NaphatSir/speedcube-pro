@@ -4,7 +4,7 @@ import { puzzles } from "cubing/puzzles";
 import { Alg } from "cubing/alg";
 import {
   PARITY_4X4, PYRAMINX_L3E, MEGAMINX_ALGS, BEGINNER_STEPS,
-  SKEWB_CORNER_CASES, SKEWB_CENTER_ALGS, SQ1_ALGS, CLOCK_DEMO,
+  SKEWB_CORNER_CASES, SKEWB_CENTER_ALGS, SQ1_ALGS, CLOCK_DEMO, BIG_CUBES,
 } from "../lib/data.mjs";
 
 let fails = 0;
@@ -78,6 +78,145 @@ for (const c of PYRAMINX_L3E) {
     assert(d.EDGES.permMoved === 3 && othersClean, `pyraminx "${c.name}" = วนขอบ 3 ชิ้นเท่านั้น  [${fmt(d)}]`);
   } else {
     assert(d.EDGES.permMoved === 0 && d.EDGES.oriChanged === 2 && othersClean, `pyraminx "${c.name}" = พลิก 2 ขอบเท่านั้น  [${fmt(d)}]`);
+  }
+}
+
+// ทิศ "ตามเข็ม/ทวนเข็ม" บนชื่อเคส: ขอบ 3 ชิ้นสุดท้ายคือชิ้นรอบยอด U — สูตรตามเข็มต้องให้ผลบนขอบเหมือนหมุน U เป๊ะ
+{
+  const kp = await kpz("pyraminx");
+  const edges = alg => JSON.stringify(kp.algToTransformation(new Alg(alg)).transformationData.EDGES);
+  const [cw, ccw] = PYRAMINX_L3E;
+  assert(cw.name.includes("ตามเข็ม") && edges(cw.alg) === edges("U"), `pyraminx "${cw.name}": ผลบนขอบ = หมุน U (ตามเข็ม)`);
+  assert(ccw.name.includes("ทวนเข็ม") && edges(ccw.alg) === edges("U'"), `pyraminx "${ccw.name}": ผลบนขอบ = หมุน U' (ทวนเข็ม)`);
+}
+
+/* ---------- ลูกใหญ่ 5x5 / 6x6 / 7x7 ---------- */
+// ตรวจจาก "หน้าตาที่เห็น" ไม่ใช่เลขชิ้น (ชิ้น center สีเดียวกันสลับกันเองได้โดยมองไม่ออก):
+//  - center ของหน้าไหนเปลี่ยน = มีชิ้นจากหน้าอื่นเข้ามาอยู่
+//  - ขอบ "เป็นแท่ง" = ชิ้นส่วนทั้งหมดของขอบนั้นอยู่ในรูปที่การหมุนหน้านอกล้วน ๆ พาไปได้ (24 แบบ: 12 ตำแหน่ง × 2 ด้าน)
+async function reductionModel(puzzleId) {
+  const kp = await kpz(puzzleId);
+  const FACES = ["U", "D", "L", "R", "F", "B"];
+  const orbits = kp.definition.orbits;
+  const tf = alg => kp.algToTransformation(new Alg(alg)).transformationData;
+  const movedBy = {};
+  for (const o of orbits) movedBy[o.orbitName] = Array.from({ length: o.numPieces }, () => []);
+  for (const f of FACES) {
+    const d = tf(f);
+    for (const o of orbits) d[o.orbitName].permutation.forEach((src, i) => { if (src !== i) movedBy[o.orbitName][i].push(f); });
+  }
+  const nOri = Object.fromEntries(orbits.map(o => [o.orbitName, o.numOrientations]));
+  const centerOrbits = orbits.map(o => o.orbitName).filter(n => n.startsWith("CENTERS"));
+  const edgeOrbits = orbits.map(o => o.orbitName).filter(n => n.startsWith("EDGES"));
+  const loc = (orbit, i) => movedBy[orbit][i].slice().sort().join(""); // ตำแหน่งขอบ = สองหน้าที่หมุนแล้วมันขยับ เช่น "FU"
+  const LOCS = [...new Set(edgeOrbits.flatMap(o => movedBy[o].map((_, i) => loc(o, i))))];
+  // ลายเซ็นของขอบหนึ่งแท่ง: ชิ้นส่วนแต่ละชิ้น (ตามตำแหน่งบ้าน) ตอนนี้อยู่ช่องไหน หันด้านไหน
+  const sigOf = (d, L) => edgeOrbits.flatMap(o => {
+    const out = [];
+    d[o].permutation.forEach((src, pos) => { if (loc(o, src) === L) out.push(`${o}:${src}@${pos}/${d[o].orientationDelta[pos] % nOri[o]}`); });
+    return out;
+  }).sort().join(" ");
+  // เก็บรูปแบบ "แท่งครบ" ทั้ง 24 แบบของทุกขอบ ด้วยการเดินสุ่มหมุนเฉพาะหน้านอก
+  const rigid = Object.fromEntries(LOCS.map(L => [L, new Set()]));
+  let seed = 12345, cur = kp.identityTransformation();
+  const rnd = n => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed >> 16) % n; };
+  for (let k = 0; k < 3000; k++) {
+    for (const L of LOCS) rigid[L].add(sigOf(cur.transformationData, L));
+    cur = cur.applyAlg(new Alg(FACES[rnd(6)]));
+  }
+  const home = Object.fromEntries(LOCS.map(L => [L, sigOf(kp.identityTransformation().transformationData, L)]));
+  const effect = algStr => {
+    const d = tf(algStr.replace(/[()]/g, " "));
+    const centerFaces = new Set();
+    let centerPieces = 0;
+    for (const o of centerOrbits) d[o].permutation.forEach((src, pos) => {
+      const here = movedBy[o][pos][0], from = movedBy[o][src][0];
+      if (here === undefined ? src !== pos : here !== from) { centerFaces.add(here || "กลาง"); centerPieces++; }
+    });
+    const broken = [], flipped = [], displaced = [];
+    for (const L of LOCS) {
+      const s = sigOf(d, L);
+      if (!rigid[L].has(s)) broken.push(L);
+      else if (s !== home[L]) {
+        const first = s.split(" ")[0];
+        const nowAt = loc(first.split(":")[0], Number(first.split("@")[1].split("/")[0]));
+        (nowAt === L ? flipped : displaced).push(L);
+      }
+    }
+    const c = d.CORNERS;
+    const corners = c.permutation.filter((src, i) => src !== i || c.orientationDelta[i] % 3).length;
+    return { centerFaces: [...centerFaces].sort().join(","), centerPieces, broken: broken.sort().join(","),
+      flipped: flipped.sort().join(","), displaced: displaced.sort().join(","), corners };
+  };
+  // ปีกที่ย้ายข้ามระหว่างขอบ FL กับ FR — บอกเป็น "ขอบ:ชั้น" (t2 = ชั้นที่ 2 นับจากบน, b2 = ชั้นที่ 2 นับจากล่าง)
+  const layerTag = {};
+  for (const [mv, tag] of [["2U", "t2"], ["3U", "t3"], ["2D", "b2"], ["3D", "b3"]]) {
+    let d;
+    try { d = tf(mv); } catch { continue; }
+    for (const o of edgeOrbits) d[o].permutation.forEach((src, i) => { if (src !== i) layerTag[`${o}:${i}`] = tag; });
+  }
+  const slot = (o, i) => `${loc(o, i)}:${layerTag[`${o}:${i}`] || "กลาง"}`;
+  const wingMoves = algStr => {
+    const d = tf(algStr.replace(/[()]/g, " "));
+    return edgeOrbits.flatMap(o => d[o].permutation.map((src, pos) =>
+      (src !== pos && loc(o, src) !== loc(o, pos) && /^F[LR]$/.test(loc(o, src)) && /^F[LR]$/.test(loc(o, pos)) ? `${slot(o, src)}>${slot(o, pos)}` : null)).filter(Boolean)).sort().join(" ");
+  };
+  const complete = LOCS.length === 12 && LOCS.every(L => rigid[L].size === 24);
+  return { effect, complete, wingMoves };
+}
+const show = e => `center:[${e.centerFaces}] ขอบแตก:[${e.broken}] พลิก:[${e.flipped}] ย้าย:[${e.displaced}] มุม:${e.corners}`;
+
+// โมเดลต้องให้ผลตรงกับความรู้ที่ตรวจไว้แล้วบน 4x4 ก่อน (กันโมเดลเองผิด)
+{
+  const m = await reductionModel("4x4x4");
+  const oll = m.effect(PARITY_4X4.oll), pll = m.effect(PARITY_4X4.pll);
+  assert(m.complete && oll.centerFaces === "" && oll.broken === "" && oll.flipped === "FU",
+    `โมเดล reduction (4x4): OLL parity = พลิกขอบ FU ทั้งแท่ง center ไม่เปลี่ยน  [${show(oll)}]`);
+  assert(pll.centerFaces === "" && pll.broken === "" && pll.flipped === "" && pll.displaced === "BU,FU" && pll.corners === 0,
+    `โมเดล reduction (4x4): PLL parity = สลับขอบ FU↔BU ทั้งแท่ง  [${show(pll)}]`);
+}
+
+for (const [slug, cube] of Object.entries(BIG_CUBES)) {
+  const m = await reductionModel(cube.twisty);
+  assert(m.complete, `${slug}: โมเดลเก็บรูปแบบขอบครบ 12 ตำแหน่ง × 24 แบบ`);
+  const pure = e => e.centerFaces === "" && e.corners === 0 && e.displaced === "";
+  // สลับแท่ง center: เปลี่ยนเฉพาะหน้า F กับ U — แท่งละ (n-2) ชิ้น ไปกลับสองหน้า ต่อหนึ่งชั้นที่ขยับ
+  for (const [i, b] of cube.centerBars.entries()) {
+    const e = m.effect(b.alg);
+    assert(e.centerFaces === "F,U" && e.centerPieces === 2 * (cube.n - 2) * (i + 1),
+      `${slug} center "${b.alg}": เปลี่ยนเฉพาะ center หน้า F กับ U (${e.centerPieces} ชิ้น)  [${show(e)}]`);
+  }
+  // จับคู่ขอบ: center ไม่พัง และการจับคู่เปลี่ยนเฉพาะขอบ FL กับ FR
+  for (const p of cube.pairing) {
+    const e = m.effect(p.alg);
+    assert(e.centerFaces === "" && e.broken === "FL,FR", `${slug} pairing "${p.alg}": ไม่พัง center แตกเฉพาะ FL+FR  [${show(e)}]`);
+    // ข้อความบนหน้าเว็บ: ปีก FL ชั้น k นับจากบน ↔ ปีก FR ชั้น k นับจากล่าง — และไม่มีปีกอื่นข้ามขอบ
+    const want = p.layers.flatMap(k => [`FL:t${k}>FR:b${k}`, `FR:b${k}>FL:t${k}`]).sort().join(" ");
+    assert(m.wingMoves(p.alg) === want, `${slug} pairing "${p.label}": สลับปีก FL(บน) ↔ FR(ล่าง) ตรงชั้น [${p.layers}]  [${m.wingMoves(p.alg)}]`);
+  }
+  // ท่าในวงเล็บเปล่า ๆ = พลิกขอบ FR ทั้งแท่งกลับหัว (หน้าเว็บบอกให้ใช้ตอนปีกอยู่ผิดฟาก) — center และขอบแท่งอื่นไม่แตก
+  {
+    const e = m.effect("R U R' F R' F' R");
+    assert(e.centerFaces === "" && e.broken === "" && e.flipped === "FR", `${slug}: ท่า R U R' F R' F' R พลิกขอบ FR ทั้งแท่ง  [${show(e)}]`);
+  }
+  // ปีกกลับด้าน: ขอบ FU แตกอันเดียว ที่เหลือไม่ขยับเลย
+  for (const f of cube.edgeFlips) {
+    const e = m.effect(f.alg);
+    assert(pure(e) && e.broken === "FU" && e.flipped === "", `${slug} "${f.label}": สลับปีกของขอบ FU เพียว ๆ  [${show(e)}]`);
+  }
+  if (cube.edgeFlips.length === 2) {
+    const both = m.effect(`${cube.edgeFlips[0].alg} ${cube.edgeFlips[1].alg}`);
+    // ลูกคู่: พลิกปีกครบทุกคู่ = ขอบกลับมาเป็นแท่ง (แต่พลิกทั้งแท่ง) · ลูกคี่: ยังแตกเพราะชิ้นกลางไม่ได้พลิกตาม
+    assert(cube.even ? both.broken === "" && both.flipped === "FU" : both.broken === "FU",
+      `${slug}: สูตรปีกคู่นอก/คู่ในเป็นคนละชั้นกันจริง  [${show(both)}]`);
+  }
+  assert(cube.even === (cube.n % 2 === 0) && Boolean(cube.ollParity) === cube.even && Boolean(cube.pllParity) === cube.even,
+    `${slug}: มีสูตร OLL/PLL parity เฉพาะลูกคู่`);
+  if (cube.even) {
+    const o = m.effect(cube.ollParity), p = m.effect(cube.pllParity);
+    assert(pure(o) && o.broken === "" && o.flipped === "FU", `${slug} OLL parity: พลิกขอบ FU ทั้งแท่งเพียว ๆ  [${show(o)}]`);
+    assert(p.centerFaces === "" && p.corners === 0 && p.broken === "" && p.flipped === "" && p.displaced === "BU,FU",
+      `${slug} PLL parity: สลับขอบ FU↔BU ทั้งแท่งเพียว ๆ  [${show(p)}]`);
   }
 }
 
@@ -173,6 +312,24 @@ for (const c of PYRAMINX_L3E) {
     assert(d.CORNERS.permMoved === 0 && d.CORNERS.oriChanged === 0 && d.CENTERS.permMoved === 3 && !d.CENTERS.moved.includes(2),
       `skewb "${c.name}": 3-cycle centers เพียว ๆ มุมทั้ง 8 ไม่ขยับ  [${fmt(d)}]`);
   }
+  // ชื่อบนการ์ดต้องตรงผลจริง: A = มุม 0 (หน้า-ซ้าย) + 1 (หลัง-ขวา), B = มุม 3 (หน้า-ขวา) + 6 (หลัง-ซ้าย)
+  // และ "กลับทิศ" = คู่เดิมแต่บิดสวนทางกันทั้งสองมุม
+  {
+    const twist = alg => { const d = kp.algToTransformation(new Alg(alg)).transformationData.CORNERS;
+      return Object.fromEntries(d.orientationDelta.map((o, i) => [i, o % 3]).filter(([, o]) => o)); };
+    const [a, aRev, b, bRev] = SKEWB_CORNER_CASES.map(c => twist(c.alg));
+    const opposite = (x, y, i, j) => Object.keys(x).join() === `${i},${j}` && Object.keys(y).join() === `${i},${j}` &&
+      (x[i] + y[i]) % 3 === 0 && (x[j] + y[j]) % 3 === 0;
+    assert(opposite(a, aRev, 0, 1) && SKEWB_CORNER_CASES[0].name.includes("หน้า-ซ้าย + หลัง-ขวา"), "skewb คู่ทแยง A: มุมหน้า-ซ้าย+หลัง-ขวา และตัวกลับทิศบิดสวนทางจริง");
+    assert(opposite(b, bRev, 3, 6) && SKEWB_CORNER_CASES[2].name.includes("หน้า-ขวา + หลัง-ซ้าย"), "skewb คู่ทแยง B: มุมหน้า-ขวา+หลัง-ซ้าย และตัวกลับทิศบิดสวนทางจริง");
+    // ทิศการวน center: index 0=หน้า 1=ขวา 3=บน 5=หลัง (2=ล่าง/เหลือง, 4=ซ้าย) — ชิ้นจาก a ไป b = ตำแหน่ง b รับชิ้นจาก a
+    const goes = alg => { const p = kp.algToTransformation(new Alg(alg)).transformationData.CENTERS.permutation;
+      return p.map((src, pos) => (src !== pos ? `${src}>${pos}` : null)).filter(Boolean).sort().join(" "); };
+    const [ccw, cw, vertical] = SKEWB_CENTER_ALGS;
+    assert(ccw.name.includes("หน้า→ขวา→หลัง") && goes(ccw.alg) === "0>1 1>5 5>0", `skewb "${ccw.name}": ทิศตรงชื่อ  [${goes(ccw.alg)}]`);
+    assert(cw.name.includes("หน้า→หลัง→ขวา") && goes(cw.alg) === "0>5 1>0 5>1", `skewb "${cw.name}": ทิศตรงชื่อ  [${goes(cw.alg)}]`);
+    assert(vertical.name.includes("หน้า→หลัง→บน") && goes(vertical.alg) === "0>5 3>0 5>3", `skewb "${vertical.name}": ทิศตรงชื่อ  [${goes(vertical.alg)}]`);
+  }
   // สูตรวนข้างสองตัวต้องเป็น inverse กันจริง (ทำต่อกัน = เหมือนไม่ทำอะไร)
   const both = solved.applyAlg(new Alg(`${SKEWB_CENTER_ALGS[0].alg} ${SKEWB_CENTER_ALGS[1].alg}`));
   assert(JSON.stringify(both.patternData) === JSON.stringify(solved.patternData),
@@ -218,6 +375,23 @@ for (const c of PYRAMINX_L3E) {
   // edgesPermute: สลับขอบบนคู่ (5,8) + ขอบล่างคู่ (15,18) พร้อมกัน
   assert(effects.edgesPermute && effects.edgesPermute.moved.join(",") === "5,8,15,18",
     `square1 edgesPermute: สลับขอบบนคู่+ล่างคู่  [ขยับ: ${effects.edgesPermute?.moved}]`);
+  // slot 0-11 = ชั้นบน, 12-23 = ชั้นล่าง · มุมกินสอง slot ติดกัน (0-1, 3-4, 6-7, 9-10 / 13-14, 16-17, 19-20, 22-23) ขอบกิน slot เดียว
+  const from = (name, slots) => slots.map(i => effects[name]?.pieces[i]).join(",");
+  // cornersPosition: มุมบนคู่ติดกันสลับกัน (6-7 ↔ 9-10) + มุมล่างคู่ตรงข้ามสลับกัน (16-17 ↔ 22-23) — มุมอื่นไม่ขยับ
+  assert(from("cornersPosition", [6, 7, 9, 10, 16, 17, 22, 23]) === "9,10,6,7,22,23,16,17" &&
+    from("cornersPosition", [0, 1, 3, 4, 13, 14, 19, 20]) === "0,1,3,4,13,14,19,20",
+    `square1 cornersPosition: สลับมุมบนคู่ติดกัน + มุมล่างคู่ตรงข้าม  [ขยับ: ${effects.cornersPosition?.moved}]`);
+  // edgesSwapLayer: ขอบบน↔ล่าง 1 คู่ (8↔15) + ขอบบนอีกคู่สลับกันเอง (5↔11) — มุมไม่ขยับ
+  assert(effects.edgesSwapLayer && effects.edgesSwapLayer.moved.join(",") === "5,8,11,15" && from("edgesSwapLayer", [8, 15, 5, 11]) === "15,8,11,5",
+    `square1 edgesSwapLayer: สลับขอบข้ามชั้น 1 คู่ + ขอบบนอีกคู่  [ขยับ: ${effects.edgesSwapLayer?.moved}]`);
+  // cornersSwapLayer: ชุด "มุม+ขอบ" (3 slot) ข้ามชั้นฝั่งละชุดพอดี และทรงลูกบาศก์ยังอยู่ (ชั้นกลางไม่บิด)
+  {
+    const e = effects.cornersSwapLayer;
+    const topFromBottom = e ? [...Array(12).keys()].filter(i => e.pieces[i] >= 12) : [];
+    const bottomFromTop = e ? [...Array(12).keys()].filter(i => e.pieces[12 + i] < 12) : [];
+    assert(e && topFromBottom.length === 3 && bottomFromTop.length === 3 && e.eq.orientation.join(",") === "0,0",
+      `square1 cornersSwapLayer: ชุดมุม+ขอบข้ามชั้นฝั่งละ 1 ชุด  [บนรับจากล่าง: ${topFromBottom} · ล่างรับจากบน: ${bottomFromTop.map(i => i + 12)}]`);
+  }
   // middleFix: ชั้นบนหมุน 180° (slot 0-11 เลื่อน 6) + ชั้นกลางพลิก — ชั้นล่างห้ามขยับ
   const mf = effects.middleFix;
   const topRotated = mf && [...Array(12).keys()].every(i => mf.pieces[i] === (i + 6) % 12);

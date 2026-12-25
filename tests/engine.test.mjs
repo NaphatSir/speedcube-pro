@@ -1,4 +1,4 @@
-import { canonicalSolved, caseState, applyMove, tokenize, CUBE_FACES, ollDiagramSVG, pllDiagramSVG, f2lMiniState, begGoalState, normalizeOrient, simSolvedCube, netRotation, invertAlg } from '../lib/cube.mjs';
+import { canonicalSolved, caseState, applyMove, tokenize, CUBE_FACES, ollDiagramSVG, pllDiagramSVG, f2lMiniState, begGoalState, normalizeOrient, simSolvedCube, netRotation, invertAlg, aufVariant, AUF_PRE } from '../lib/cube.mjs';
 import { OLL_CASES, OLL_FULL_CASES, PLL_CASES, OCLL_SHORTCUTS, F2L_CASES, F2L_ADV_CASES, F2L_FULL_CASES, F2L_XTRA_CASES, BEGINNER_STEPS, PBL_CASES, CFOP_DEMO } from '../lib/data.mjs';
 
 let fails = 0;
@@ -88,6 +88,190 @@ function slotFootprint(st) {
   assert(pure === PLL_CASES.length, `PLL 21: ทุกสูตรสลับเฉพาะชั้นบน ไม่พลิกชิ้น ไม่แตะสองชั้นล่าง (${pure}/${PLL_CASES.length})`);
   assert(!dup && PLL_CASES.length === 21, `PLL 21: ครบ ${PLL_CASES.length}/21 เคส ไม่ซ้ำกันและไม่มีเคสว่าง mod AUF`);
   assert(catOK === PLL_CASES.length, `PLL 21: หมวด (มุมล้วน/ขอบล้วน/สลับทั้งคู่) ตรงผลจริง (${catOK}/${PLL_CASES.length})`);
+
+  // (4) ชื่อเคสตรงกับโครงสร้างการสลับจริง — จับสูตรถูกแต่ติดป้ายผิดตัว (เช่น T กับ F, V กับ Y)
+  // ตำแหน่งบนหน้า U: มุม 0=BL 2=BR 6=FL 8=FR · ขอบ 1=B 3=L 5=R 7=F
+  const cubies = cubieStickers(), ref = simSolvedCube();
+  const pieceKey = (st, i) => cubies[stickerCoord('U', i).join(',')].filter(([f]) => f !== 'U').map(([f, j]) => st[f][j]).sort().join('');
+  const homeOf = {};
+  for (const i of [0, 1, 2, 3, 5, 6, 7, 8]) homeOf[pieceKey(ref, i)] = i;
+  const cyclesOf = (st, idx) => {
+    const to = {}, seen = new Set(), out = [];
+    for (const i of idx) to[i] = homeOf[pieceKey(st, i)];
+    for (const i of idx) {
+      if (seen.has(i) || to[i] === i) continue;
+      const c = [];
+      for (let j = i; !seen.has(j); j = to[j]) { seen.add(j); c.push(j); }
+      out.push(c);
+    }
+    return out;
+  };
+  const pairKey = (a, b) => [a, b].sort((x, y) => x - y).join(',');
+  const EDGE_BETWEEN = { '0,2': 1, '2,8': 5, '6,8': 7, '0,6': 3 };   // มุมติดกัน → ขอบที่อยู่ระหว่างกลาง
+  const CORNER_AT = { '1,5': 2, '5,7': 8, '3,7': 6, '1,3': 0 };      // ขอบติดกัน → มุมที่อยู่ตรงหัวมุม
+  const shape = alg => {
+    // เลือกมุมมอง (AUF) ที่ชิ้นขยับน้อยสุด — สูตรที่มี AUF ติดมาจะได้ไม่ถูกนับเป็นวนทั้งชั้น
+    const moved = v => [0, 1, 2, 3, 5, 6, 7, 8].filter(i => homeOf[pieceKey(v, i)] !== i).length;
+    const st = pllVariants(alg).sort((a, b) => moved(a) - moved(b))[0];
+    const cc = cyclesOf(st, [0, 2, 6, 8]), ec = cyclesOf(st, [1, 3, 5, 7]);
+    const cSwap = cc.length === 1 && cc[0].length === 2 ? pairKey(...cc[0]) : null;
+    const eSwap = ec.length === 1 && ec[0].length === 2 ? pairKey(...ec[0]) : null;
+    const c = !cc.length ? 'c0' : cc.length === 2 ? 'c22' : cc[0].length === 3 ? 'c3' : cSwap in EDGE_BETWEEN ? 'c2adj' : 'c2diag';
+    const e = !ec.length ? 'e0' : ec.length === 2 ? (ec.every(x => pairKey(...x) in CORNER_AT) ? 'e22adj' : 'e22opp')
+      : ec[0].length === 3 ? 'e3' : eSwap in CORNER_AT ? 'e2adj' : 'e2opp';
+    let rel = '';
+    if (c === 'c2adj' && eSwap) rel = ec[0].includes(EDGE_BETWEEN[cSwap]) ? '|ขอบกลางคู่มุมสลับด้วย' : '|ขอบกลางคู่มุมอยู่นิ่ง';
+    if (c === 'c2diag' && e === 'e2adj') rel = cc[0].includes(CORNER_AT[eSwap]) ? '|ขอบล้อมมุมที่สลับ' : '|ขอบล้อมมุมที่นิ่ง';
+    return `${c}|${e}${rel}`;
+  };
+  const EXPECT = {
+    A: 'c3|e0', E: 'c22|e0', U: 'c0|e3', H: 'c0|e22opp', Z: 'c0|e22adj', G: 'c3|e3', N: 'c2diag|e2opp',
+    T: 'c2adj|e2opp|ขอบกลางคู่มุมสลับด้วย', F: 'c2adj|e2opp|ขอบกลางคู่มุมอยู่นิ่ง',
+    J: 'c2adj|e2adj|ขอบกลางคู่มุมสลับด้วย', R: 'c2adj|e2adj|ขอบกลางคู่มุมอยู่นิ่ง',
+    V: 'c2diag|e2adj|ขอบล้อมมุมที่นิ่ง', Y: 'c2diag|e2adj|ขอบล้อมมุมที่สลับ',
+  };
+  let nameOK = 0;
+  for (const c of PLL_CASES) {
+    const got = shape(c.alg), want = EXPECT[c.name[0]];
+    if (got === want) nameOK++; else console.log(`  ชื่อไม่ตรงโครงสร้าง: ${c.name} ได้ ${got} ควรเป็น ${want}`);
+  }
+  assert(nameOK === PLL_CASES.length, `PLL 21: ชื่อเคสตรงกับโครงสร้างการสลับจริง (${nameOK}/${PLL_CASES.length})`);
+
+  // (5) คู่ a/b ที่นิยามว่าเป็น inverse ของกัน ต้องเป็นจริง (จับป้าย a/b สลับกันภายในคู่ไม่ได้ แต่จับสูตรผิดคู่ได้)
+  const algOf = n => PLL_CASES.find(c => c.name === `${n}-Perm`).alg;
+  const invOK = [['Aa', 'Ab'], ['Ua', 'Ub'], ['Ga', 'Gb'], ['Gc', 'Gd']]
+    .filter(([a, b]) => pllSig(algOf(a)) === pllSig(invertAlg(algOf(b))));
+  assert(invOK.length === 4, `PLL: คู่ inverse (Aa/Ab, Ua/Ub, Ga/Gb, Gc/Gd) ถูกต้อง (${invOK.length}/4)`);
+
+  // โหมดฝึกสุ่มเคส: ภาพที่หมุนมุมมอง (aufVariant) ต้องยังเป็นเคสเดิม และ "หมุน AUF ที่บอก แล้วทำสูตร" ต้องแก้ได้จริง
+  {
+    const run = (st, alg) => { tokenize(alg).forEach(t => applyMove(st, t)); return st; };
+    const llMask = st => [st.U, ...SIDES.map(f => st[f].slice(0, 3))].map(a => a.map(c => (c === st.U[4] ? 1 : 0)).join('')).join('|');
+    let pllOK = 0, pllN = 0, ollOK = 0, ollN = 0;
+    for (const k of [1, 2, 3]) {
+      for (const c of PLL_CASES) {
+        pllN++;
+        const st = caseState(aufVariant(c.alg, k));
+        // ยังเป็น PLL แท้ เคสเดิม (mod AUF) และไม่ใช่ภาพเดียวกับมุมมาตรฐานเว้นแต่เคสสมมาตร
+        const same = f2lIntact(st) && uAllTop(st) && pllSig(aufVariant(c.alg, k)) === pllSig(c.alg);
+        // ทำตามที่หน้าเว็บบอก: AUF ก่อน → สูตร → หมุนชั้นบนกลับเท่าที่หมุนไป ต้องจบ solved เป๊ะ
+        // (เช็คแค่ "เสร็จ mod AUF" ไม่พอ: ภาพลูกศรจะเพี้ยนทั้งชั้นถ้า AUF ปิดท้ายผิดทิศ)
+        const after = run(run(run(st, AUF_PRE[k]), c.alg), invertAlg(AUF_PRE[k]));
+        normalizeOrient(after);
+        const solvedExact = CUBE_FACES.every(f => after[f].every(x => x === after[f][4]));
+        if (same && solvedExact) pllOK++; else console.log('  aufVariant PLL ผิด:', c.name, k);
+      }
+      for (const c of [...OLL_CASES, ...OLL_FULL_CASES]) {
+        ollN++;
+        const st = caseState(aufVariant(c.alg, k));
+        // ลายเหลืองต้องเท่ากับเคสมาตรฐานที่หมุนชั้นบนกลับทาง AUF (ภาพหมุน ไม่ใช่เคสใหม่)
+        const rotated = caseState(c.alg);
+        for (let i = 0; i < k; i++) applyMove(rotated, "U'");
+        const same = f2lIntact(st) && llMask(st) === llMask(rotated);
+        const after = run(run(st, AUF_PRE[k]), c.alg);
+        normalizeOrient(after);
+        if (same && f2lIntact(after) && uAllTop(after)) ollOK++; else console.log('  aufVariant OLL ผิด:', c.name, k);
+      }
+    }
+    assert(pllOK === pllN, `โหมดฝึก: PLL หมุนมุมมอง 3 แบบ ยังเป็นเคสเดิมและทำตาม AUF+สูตรแล้วจบ (${pllOK}/${pllN})`);
+    assert(ollOK === ollN, `โหมดฝึก: OLL หมุนมุมมอง 3 แบบ ลายเหลืองหมุนตามและทำตาม AUF+สูตรแล้วหน้าบนเต็ม (${ollOK}/${ollN})`);
+  }
+}
+
+/* ---------- Beginner 7 Steps: ข้อความบนการ์ดต้องเป็นจริงเมื่อทำตามทีละขั้น ---------- */
+{
+  const clone = st => { const c = {}; CUBE_FACES.forEach(f => c[f] = [...st[f]]); return c; };
+  const run = (st, alg) => { tokenize(alg).forEach(t => applyMove(st, t)); return st; };
+  const B = BEGINNER_STEPS;
+  const turnUntil = (st, ok) => { for (let k = 0; k < 4 && !ok(st); k++) applyMove(st, 'U'); return ok(st); };
+
+  // ขั้น 4: จุด → ตัว L → (ถือ L ซ้าย-หลัง) เส้น → (ถือแนวนอน) กากบาท
+  {
+    const eo = st => [1, 3, 5, 7].filter(i => st.U[i] === 'y').join('');
+    const st = caseState(OLL_CASES[0].alg); // เคสจุด: ไม่มีขอบเหลืองเลย
+    const isL = s => ['13', '15', '37', '57'].includes(eo(s));
+    let ok = eo(st) === '';
+    run(st, B[3].alg); ok = ok && isL(st);
+    ok = ok && turnUntil(st, s => eo(s) === '13');   // ตัว L ชี้มุมซ้าย-หลัง
+    run(st, B[3].alg); ok = ok && ['17', '35'].includes(eo(st));
+    ok = ok && turnUntil(st, s => eo(s) === '35');   // เส้นแนวนอน
+    run(st, B[3].alg); ok = ok && eo(st) === '1357';
+    assert(ok, 'Beginner ขั้น 4: จุด → ตัว L → เส้น → กากบาท ตามวิธีถือที่เขียนไว้');
+  }
+
+  // ขั้น 5: วน Sune ตามกติกาการถือ — ทุกเคส ทุกทางเลือกที่กติกาอนุญาต ต้องจบภายใน 4 รอบ
+  {
+    const cornersUp = st => [0, 2, 6, 8].filter(i => st.U[i] === 'y');
+    const worst = (st, depth) => {
+      if (cornersUp(st).length === 4) return 0;
+      if (depth > 6) return 99;
+      let w = -1;
+      for (const p of AUF) {
+        const v = clone(st);
+        if (p) applyMove(v, p);
+        const up = cornersUp(v);
+        // เสร็จ 1 มุม: มุมนั้นอยู่ซ้าย-หน้า · เสร็จ 0/2 มุม: มุมซ้าย-หน้ามีเหลืองหันเข้าหาตัว
+        if (!(up.length === 1 ? up[0] === 6 : v.F[0] === 'y')) continue;
+        run(v, B[4].alg);
+        w = Math.max(w, 1 + worst(v, depth + 1));
+      }
+      return w < 0 ? 99 : w; // ไม่มีวิธีถือที่เข้ากติกา = ข้อความพาคนอ่านไปต่อไม่ได้
+    };
+    const rounds = OLL_CASES.filter(c => c.cat === 'Corners').map(c => worst(caseState(c.alg), 0));
+    assert(rounds.length === 7 && Math.max(...rounds) <= 4, `Beginner ขั้น 5: วน Sune ไม่เกิน 4 รอบทุกเคส  [${rounds}]`);
+  }
+
+  // ขั้น 6: Headlights ไว้ซ้ายแล้ว Jb = มุมครบ · ไม่มี Headlights ทำจากมุมไหนก็ได้ = เกิด Headlights 1 ด้านเสมอ
+  {
+    const jb = B[5].alg, heads = st => SIDES.filter(f => st[f][0] === st[f][2]).length;
+    const key = st => JSON.stringify(SIDES.map(f => [st[f][0], st[f][2]]));
+    const seen = new Map([[key(simSolvedCube()), simSolvedCube()]]), queue = [...seen.values()];
+    while (queue.length) {
+      const s = queue.pop();
+      for (const m of ['U', jb]) { const v = run(clone(s), m); if (!seen.has(key(v))) { seen.set(key(v), v); queue.push(v); } }
+    }
+    let ok = seen.size === 24;
+    for (const s of seen.values()) {
+      const h = heads(s);
+      if (h === 1) { const v = clone(s); ok = ok && turnUntil(v, x => x.L[0] === x.L[2]) && heads(run(v, jb)) === 4; }
+      else if (h === 0) ok = ok && AUF.every(p => { const v = clone(s); if (p) applyMove(v, p); return heads(run(v, jb)) === 1; });
+      else ok = ok && h === 4; // มุมออกได้แค่ 3 แบบ: Headlights 4 ด้าน / 1 ด้าน / ไม่มีเลย
+    }
+    assert(ok, `Beginner ขั้น 6: Jb-Perm ครอบคลุมตำแหน่งมุมทั้ง ${seen.size} แบบตามที่เขียนไว้`);
+  }
+
+  // ขั้น 7: หันขอบที่เสร็จไปด้านหลัง ทำ U-Perm 1-2 รอบจบ · ไม่มีขอบเสร็จ ทำ 1 รอบจากมุมไหนก็ได้ = เกิดขอบเสร็จ 1 ด้าน
+  {
+    const ua = B[6].alg;
+    const cornersHome = st => SIDES.every(f => st[f][0] === st[f][4] && st[f][2] === st[f][4]);
+    const edgesDone = st => SIDES.filter(f => st[f][1] === st[f][4]);
+    const key = st => JSON.stringify(SIDES.map(f => st[f].slice(0, 3)));
+    const seen = new Map([[key(simSolvedCube()), simSolvedCube()]]), queue = [...seen.values()];
+    while (queue.length) {
+      const s = queue.pop();
+      for (const m of ['U', ua]) { const v = run(clone(s), m); if (!seen.has(key(v))) { seen.set(key(v), v); queue.push(v); } }
+    }
+    // หมุนทั้งลูกให้หน้า f ไปอยู่ด้านหลัง แล้วทำสูตร แล้วหมุนลูกกลับ (y: ขวา→หน้า, y': ขวา→หลัง)
+    const HOLD = { B: ['', ''], R: ["y'", 'y'], F: ['y2', 'y2'], L: ['y', "y'"] };
+    const withBack = (st, f) => run(st, [HOLD[f][0], ua, HOLD[f][1]].filter(Boolean).join(' '));
+    const rounds = new Set();
+    let ok = true, states = 0;
+    for (const s of seen.values()) {
+      if (!cornersHome(s)) continue;
+      states++;
+      const done = edgesDone(s);
+      if (done.length === 1) {
+        const v = clone(s);
+        let r = 0;
+        while (edgesDone(v).length !== 4 && r < 3) { withBack(v, done[0]); r++; }
+        rounds.add(edgesDone(v).length === 4 ? r : 99);
+      } else if (done.length === 0) {
+        ok = ok && SIDES.every(f => edgesDone(withBack(clone(s), f)).length === 1);
+      } else ok = ok && done.length === 4;
+    }
+    assert(ok && states === 12 && [...rounds].sort().join(',') === '1,2',
+      `Beginner ขั้น 7: U-Perm จบใน 1-2 รอบเมื่อหันขอบเสร็จไปหลัง และสร้างขอบเสร็จได้เสมอ  [รอบที่ใช้: ${[...rounds].sort()}]`);
+  }
 }
 
 /* ---------- 2-Look OLL 10 + ทางลัด OCLL 7 ---------- */

@@ -24,13 +24,13 @@ export const metadata = {
     template: "%s | SpeedcubePro",
   },
   description:
-    "คู่มือและสูตรเล่นรูบิคทุกประเภท — 3x3 ตั้งแต่ Beginner 7 ขั้นตอนถึง CFOP (F2L 94, OLL 57, PLL 21 เคส), 2x2 Ortega, 4x4 Parity, Pyraminx, Megaminx, Skewb, Square-1, Clock พร้อม 3D Simulator",
-  keywords: ["Speedcube", "Rubik", "สูตรเล่นรูบิค", "2x2", "3x3", "4x4", "Pyraminx", "Megaminx", "Skewb", "Square-1", "Clock", "CFOP", "F2L", "OLL", "PLL", "Speedcubing Thailand"],
+    "คู่มือและสูตรเล่นรูบิคทุกประเภท — 3x3 ตั้งแต่ Beginner 7 ขั้นตอนถึง CFOP (F2L 94, OLL 57, PLL 21 เคส), 2x2 Ortega, 4x4 Parity, 5x5-7x7 Reduction, Pyraminx, Megaminx, Skewb, Square-1, Clock พร้อม 3D Simulator, ตัวจับเวลา และโหมดฝึกสุ่มเคส",
+  keywords: ["Speedcube", "Rubik", "สูตรเล่นรูบิค", "2x2", "3x3", "4x4", "5x5", "6x6", "7x7", "Pyraminx", "Megaminx", "Skewb", "Square-1", "Clock", "CFOP", "F2L", "OLL", "PLL", "Rubik Timer", "ตัวจับเวลารูบิค", "Scramble", "Speedcubing Thailand"],
   openGraph: {
     type: "website",
     siteName: "SpeedcubePro",
     title: "SpeedcubePro — สูตรเล่นรูบิคครบวงจร",
-    description: "คู่มือและสูตรเล่นรูบิคครบทุกลูก 2x2 · 3x3 (CFOP ระดับแข่ง) · 4x4 · Pyraminx · Megaminx · Skewb · Square-1 · Clock พร้อม 3D Simulator",
+    description: "คู่มือและสูตรเล่นรูบิคครบทุกลูก 2x2 · 3x3 (CFOP ระดับแข่ง) · 4x4 · 5x5 · 6x6 · 7x7 · Pyraminx · Megaminx · Skewb · Square-1 · Clock พร้อม 3D Simulator",
     url: SITE_URL,
     images: [`${SITE_URL}/og-image.jpg`],
   },
@@ -58,9 +58,12 @@ export default function RootLayout({ children }) {
     <html lang="th" className="scroll-smooth">
       <body className={`${kanit.variable} ${orbitron.variable} min-h-screen flex flex-col`}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }} />
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-neon-cyan focus:text-slate-950 focus:font-bold">
+          ข้ามไปเนื้อหาหลัก
+        </a>
         <TopColorProvider>
           <Nav />
-          <main className="flex-1">{children}</main>
+          <main id="main" className="flex-1">{children}</main>
         </TopColorProvider>
         <footer className="border-t border-slate-800 py-8 text-center text-sm text-slate-500">
           <p className="font-orbitron">SPEEDCUBE<span className="text-neon-cyan">PRO</span> — Multi-Puzzle Master & CFOP Guide</p>

@@ -5,7 +5,7 @@ import Twisty from "./Twisty";
 import { useTopColor } from "./TopColor";
 
 // โหมดกางแบน 2D ของ cubing.js มีเฉพาะทรงลูกบาศก์ — ลูกอื่นใช้มุมมอง 3D แทน
-const HAS_2D = new Set(["2x2x2", "3x3x3", "4x4x4"]);
+const HAS_2D = new Set(["2x2x2", "3x3x3", "4x4x4", "5x5x5", "6x6x6", "7x7x7"]);
 
 /**
  * การ์ดสูตรมาตรฐาน: แผนภาพ/รายละเอียด + ปุ่มเปิด 3D player ตั้งเคสให้อัตโนมัติ (setup-anchor end)
@@ -23,6 +23,7 @@ export default function AlgCard({ alg, puzzle = "3x3x3", accent = "text-neon-yel
       {svgStr ? (
         <div>
           <div className="h-40 rounded-xl bg-slate-950/60 border border-slate-800 overflow-hidden p-2"
+            role="img" aria-label={`แผนภาพเคสตัวอย่างก่อนทำสูตร ${alg}`}
             dangerouslySetInnerHTML={{ __html: svgStr }} />
           <p className="text-[10px] text-slate-500 text-center mt-1">เคสตัวอย่าง (สภาพก่อนทำสูตร)</p>
         </div>
@@ -38,7 +39,7 @@ export default function AlgCard({ alg, puzzle = "3x3x3", accent = "text-neon-yel
         <div className={`px-3 py-2 bg-slate-950 rounded-lg border border-slate-700 alg-code text-xs font-bold break-words ${accent}`}>{alg}</div>
       )}
       {alg && (
-        <button onClick={() => setShow3d(v => !v)}
+        <button onClick={() => setShow3d(v => !v)} aria-expanded={show3d}
           className="self-start px-3 py-1.5 rounded-lg border border-slate-600 text-[11px] text-slate-300 hover:border-neon-cyan hover:text-neon-cyan transition">
           {show3d ? "✕ ปิด 3D" : "▶ ดูท่าบนคิวบ์ 3D"}
         </button>

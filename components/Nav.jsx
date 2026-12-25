@@ -9,6 +9,9 @@ export const TABS = [
   { href: "/2x2", label: "2x2" },
   { href: "/3x3", label: "3x3" },
   { href: "/4x4", label: "4x4" },
+  { href: "/5x5", label: "5x5" },
+  { href: "/6x6", label: "6x6" },
+  { href: "/7x7", label: "7x7" },
   { href: "/pyraminx", label: "Pyraminx" },
   { href: "/megaminx", label: "Megaminx" },
   { href: "/skewb", label: "Skewb" },
@@ -37,7 +40,7 @@ export default function Nav() {
 
   return (
     <header className="sticky top-0 z-50 bg-slate-950/90 backdrop-blur border-b border-slate-800">
-      <nav className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <nav aria-label="เมนูหลัก" className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
         <Link href="/" className="flex items-center gap-2.5 shrink-0">
           <Image src="/logo.png" alt="SpeedcubePro Logo" width={40} height={40}
             className="rounded-lg border border-cyan-500/30" />
@@ -45,11 +48,11 @@ export default function Nav() {
             Speedcube<span className="text-neon-cyan">Pro</span>
           </span>
         </Link>
-        <ul className="hidden lg:flex items-center gap-1 text-sm">
+        <ul className="hidden xl:flex items-center gap-1 text-sm">
           {TABS.map(t => (
             <li key={t.href}>
-              <Link href={t.href}
-                className={`px-3 py-2 rounded-lg font-semibold transition ${
+              <Link href={t.href} aria-current={isActive(t.href) ? "page" : undefined}
+                className={`px-2.5 py-2 rounded-lg font-semibold transition ${
                   isActive(t.href)
                     ? "bg-neon-cyan/15 text-neon-cyan border border-neon-cyan/50"
                     : "text-slate-300 hover:bg-slate-800 hover:text-white"
@@ -59,14 +62,15 @@ export default function Nav() {
             </li>
           ))}
         </ul>
-        <button onClick={() => setOpen(v => !v)} aria-label="เมนู"
-          className="lg:hidden px-3 py-2 rounded-lg border border-slate-700 text-slate-300">☰</button>
+        <button onClick={() => setOpen(v => !v)} aria-label={open ? "ปิดเมนู" : "เปิดเมนู"}
+          aria-expanded={open} aria-controls="mobile-menu"
+          className="xl:hidden px-3 py-2 rounded-lg border border-slate-700 text-slate-300">{open ? "✕" : "☰"}</button>
       </nav>
       {open && (
-        <ul className="lg:hidden flex flex-col px-4 pb-3 gap-1 text-sm bg-slate-950/95">
+        <ul id="mobile-menu" className="xl:hidden grid grid-cols-2 sm:grid-cols-3 px-4 pb-3 gap-1 text-sm bg-slate-950/95">
           {TABS.map(t => (
             <li key={t.href}>
-              <Link href={t.href} onClick={() => setOpen(false)}
+              <Link href={t.href} onClick={() => setOpen(false)} aria-current={isActive(t.href) ? "page" : undefined}
                 className={`block px-3 py-2 rounded-lg ${isActive(t.href) ? "text-neon-cyan bg-slate-800" : "hover:bg-slate-800"}`}>
                 {t.label}
               </Link>

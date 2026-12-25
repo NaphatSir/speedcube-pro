@@ -51,6 +51,16 @@ body {
 .flip-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .flip-back { transform: rotateY(180deg); position: absolute; inset: 0; }
 
+/* โฟกัสจากคีย์บอร์ดต้องมองเห็นชัดบนพื้นเข้ม (เมาส์คลิกไม่ขึ้นกรอบ) */
+:focus-visible { outline: 2px solid #22d3ee; outline-offset: 2px; }
+
+/* ผู้ใช้ที่ตั้งค่าลดการเคลื่อนไหว: ไม่หมุนการ์ด ไม่เลื่อนหน้าแบบนุ่ม */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  .flip-inner { transition: none; }
+  .animate-spin { animation: none; }
+}
+
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: #1e293b; }
 ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }

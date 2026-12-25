@@ -24,7 +24,7 @@ function Cards({ list, top, m }) {
               <p className="text-xs text-slate-400">{colorizeText(f.desc, m)}</p>
             </div>
             <div className="text-center shrink-0">
-              <MiniCube state={states.get(f.name)} size={46} title="เคสตัวอย่าง" />
+              <MiniCube state={states.get(f.name)} size={46} title={`เคสตัวอย่างของ ${f.name}`} />
               <span className="text-[10px] text-slate-500 block -mt-1">เคสตัวอย่าง</span>
             </div>
           </div>
@@ -60,9 +60,9 @@ function F2LFullBrowser({ cases }) {
   const list = cases.filter(c => filter === "ทั้งหมด" || c.cat === filter);
   return (
     <div>
-      <div className="flex flex-wrap gap-2 mb-4">
+      <div className="flex flex-wrap gap-2 mb-4" role="group" aria-label="กรองตามหมวด">
         {cats.map(cat => (
-          <button key={cat} onClick={() => setFilter(cat)}
+          <button key={cat} onClick={() => setFilter(cat)} aria-pressed={cat === filter}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition ${
               cat === filter ? "bg-white text-slate-950 border-white" : "border-slate-600 text-slate-400 hover:border-slate-400 hover:text-white"
             }`}>{cat}</button>
@@ -77,7 +77,7 @@ function F2LFullBrowser({ cases }) {
                 <span className="px-2 py-0.5 rounded-md border border-slate-600 text-[10px] text-slate-400">{f.cat}</span>
               </div>
               <div className="text-center shrink-0">
-                <MiniCube state={states.get(f.name)} size={46} title="เคสตัวอย่าง" />
+                <MiniCube state={states.get(f.name)} size={46} title={`เคสตัวอย่างของ ${f.name}`} />
                 <span className="text-[10px] text-slate-500 block -mt-1">เคสตัวอย่าง</span>
               </div>
             </div>
@@ -97,10 +97,10 @@ export function F2LSwitch() {
     }`;
   return (
     <div>
-      <div className="flex flex-wrap gap-2 mb-5 bg-slate-900 border border-slate-700 rounded-2xl p-1.5 max-w-3xl">
-        <button onClick={() => setMode("basic")} className={btn(mode === "basic")}>🎯 ชุดเริ่มต้น (11 เคส)</button>
-        <button onClick={() => setMode("full")} className={btn(mode === "full")}>🏆 Full F2L (41 เคส)</button>
-        <button onClick={() => setMode("xtra")} className={btn(mode === "xtra")}>🔥 Advanced+Expert (53 เคส)</button>
+      <div role="group" aria-label="เลือกชุดสูตร F2L" className="flex flex-wrap gap-2 mb-5 bg-slate-900 border border-slate-700 rounded-2xl p-1.5 max-w-3xl">
+        <button onClick={() => setMode("basic")} aria-pressed={mode === "basic"} className={btn(mode === "basic")}>🎯 ชุดเริ่มต้น (11 เคส)</button>
+        <button onClick={() => setMode("full")} aria-pressed={mode === "full"} className={btn(mode === "full")}>🏆 Full F2L (41 เคส)</button>
+        <button onClick={() => setMode("xtra")} aria-pressed={mode === "xtra"} className={btn(mode === "xtra")}>🔥 Advanced+Expert (53 เคส)</button>
       </div>
       {mode === "full" && (
         <>

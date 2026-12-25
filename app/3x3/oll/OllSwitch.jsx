@@ -13,9 +13,9 @@ export default function OllSwitch() {
     }`;
   return (
     <div>
-      <div className="flex gap-2 mb-5 bg-slate-900 border border-slate-700 rounded-2xl p-1.5 max-w-xl">
-        <button onClick={() => setFull(false)} className={btn(!full)}>🎯 2-Look (10 เคส — แนะนำเริ่ม)</button>
-        <button onClick={() => setFull(true)} className={btn(full)}>🏆 Full OLL (ครบ 57 เคส)</button>
+      <div role="group" aria-label="เลือกชุดสูตร OLL" className="flex gap-2 mb-5 bg-slate-900 border border-slate-700 rounded-2xl p-1.5 max-w-xl">
+        <button onClick={() => setFull(false)} aria-pressed={!full} className={btn(!full)}>🎯 2-Look (10 เคส — แนะนำเริ่ม)</button>
+        <button onClick={() => setFull(true)} aria-pressed={full} className={btn(full)}>🏆 Full OLL (ครบ 57 เคส)</button>
       </div>
       {full && (
         <p className="text-xs text-slate-500 mb-4">

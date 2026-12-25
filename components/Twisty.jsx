@@ -4,11 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { useTopColor } from "./TopColor";
 import { TOP_ROT } from "@/lib/cube.mjs";
 
-const CUBE_PUZZLES = new Set(["2x2x2", "3x3x3", "4x4x4"]);
+const CUBE_PUZZLES = new Set(["2x2x2", "3x3x3", "4x4x4", "5x5x5", "6x6x6", "7x7x7"]);
 
 /**
  * ครอบ <twisty-player> ของ cubing.js — 3D simulator สมจริง รองรับทุกลูก
- * puzzle: "3x3x3" | "2x2x2" | "4x4x4" | "pyraminx" | "megaminx" | "skewb" | "square1" | "clock"
+ * puzzle: "3x3x3" | "2x2x2" | "4x4x4" | "5x5x5" | "6x6x6" | "7x7x7" | "pyraminx" | "megaminx" | "skewb" | "square1" | "clock"
  * setupAnchor "end" = ตั้งเคสก่อนสูตร (state ก่อนเล่น = inverse ของ alg)
  * ลูกทรงลูกบาศก์จะถูกหมุนทั้งลูกให้สีด้านบนที่เลือกขึ้นบนอัตโนมัติ
  */
