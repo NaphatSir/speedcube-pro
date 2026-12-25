@@ -1,12 +1,12 @@
 {
   "name": "speedcube-pro",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node tests/engine.test.mjs && node tests/kpuzzle.test.mjs",
+    "test": "node tests/engine.test.mjs && node tests/kpuzzle.test.mjs && node tests/tools.test.mjs",
     "lint": "eslint app components lib tests"
   },
   "dependencies": {

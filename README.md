@@ -17,14 +17,18 @@
   - **Cross & F2L (94 Cases):** เทคนิค Cross ระดับแข่ง และสูตร F2L 3 ชุด — ชุดเริ่มต้น 11 เคส, Full F2L 41 เคส, Advanced + Expert 53 เคส
   - **OLL (57 Cases):** ครบทุกเคสพร้อมตัวกรองแยกกลุ่ม (Dot, Line, Fish, Awkward ฯลฯ) ชุด 2-Look 10 เคสสำหรับเริ่มต้น และโหมด Flashcard
   - **PLL (21 Cases):** ครบทั้ง 21 เคสมาตรฐาน พร้อมแผนภาพ Vector Arrow แสดงการสลับชิ้น
-- 🔮 **Multi-WCA Puzzles Guide (8 ลูก):**
+- 🔮 **Multi-WCA Puzzles Guide (11 ลูก):**
   - **2x2:** วิธีแก้แบบ LBL และ Ortega PBL
   - **4x4:** ขั้นตอน Reduction, Center Building, Edge Pairing และสูตรแก้ Parity (OLL/PLL Parity)
+  - **5x5, 6x6, 7x7:** Reduction ต่อยอดจาก 4x4 — สลับแท่ง Center, จับคู่ขอบทีละชั้น, สูตรปีกกลับด้าน และ OLL/PLL Parity แบบเพียวของ 6x6
   - **Pyraminx & Megaminx:** คู่มือและวิธีแก้แบบเป็นขั้นตอน
   - **Skewb, Square-1 & Clock:** วิธีแก้ทีละขั้น พร้อมสูตรที่ตรวจกับตัวจำลองแล้ว
 - 🎨 **เลือกสีด้านบนได้ 6 สี:** แผนภาพ ข้อความที่อ้างสี และลูก 3D เปลี่ยนตามสีที่เลือก (จำค่าไว้ในเบราว์เซอร์)
 - 🎴 **Interactive Flashcard Mode:** โหมดซ้อมจำสูตร (OLL / PLL) สำหรับเปิดการ์ดเพื่อเช็กความถูกต้อง
-- ⚡ **Automated Validation:** `npm test` ตรวจสูตร 3x3 ด้วยเอนจิน `lib/cube.mjs` และตรวจลูกอื่นทุกลูกด้วย KPuzzle ของ `cubing.js`
+- 🎲 **โหมดฝึกสุ่มเคส (OLL / PLL):** สุ่มเคสพร้อมสุ่มมุมมอง (AUF) เหมือนเจอเคสจริง กดเฉลยแล้วบอกว่าต้องหมุนชั้นบนก่อนกี่จังหวะ — เคสที่ยังจำไม่ได้จะวนกลับมาบ่อยขึ้น
+- ⏱ **Timer + Scramble ทุกลูก:** สุ่ม scramble ได้ครบ 11 ลูก จับเวลาด้วย Spacebar หรือแตะจอ คิด ao5 / ao12 แบบ WCA (+2 / DNF) เก็บสถิติแยกตามลูกไว้ในเบราว์เซอร์
+- ♿ **ใช้คีย์บอร์ดและ Screen Reader ได้:** การ์ด Flashcard / ตัวกรอง / สวิตช์ทุกตัวกดด้วยคีย์บอร์ดได้ มี `aria-*` ครบ, skip link, กรอบโฟกัส และรองรับ `prefers-reduced-motion`
+- ⚡ **Automated Validation:** `npm test` ตรวจสูตร 3x3 ด้วยเอนจิน `lib/cube.mjs`, ตรวจลูกอื่นทุกลูกด้วย KPuzzle ของ `cubing.js` (รวมถึงว่าชื่อเคส/คำอธิบายบนหน้าเว็บตรงกับผลจริง) และตรวจตัวสุ่ม scramble + สถิติของ Timer
 - 🚀 **SEO & Performance Optimized:** Static Site Generation (SSG) แยก Route ชัดเจน พร้อม Dynamic Sitemap และ OpenGraph Meta ในตัว
 
 ---
@@ -34,8 +38,8 @@
 - **Framework:** [Next.js 16](https://nextjs.org/) (App Router, React 19)
 - **Styling:** [Tailwind CSS 4](https://tailwindcss.com/)
 - **3D Engine:** [cubing.js](https://js.cubing.net/cubing/) (`<twisty-player>`)
-- **Custom Logic & Engine:** เอนจิน 3x3 ใน `lib/cube.mjs` คำนวณแผนภาพ SVG และทดสอบความถูกต้องของสูตร · `lib/kdiagram.mjs` วาดแผนภาพลูกอื่นฝั่งเซิร์ฟเวอร์จาก KPuzzle
-- **Testing:** สคริปต์ Node.js ธรรมดา 2 ไฟล์ใน `tests/` (`npm test`) · **Lint:** ESLint (`npm run lint`)
+- **Custom Logic & Engine:** เอนจิน 3x3 ใน `lib/cube.mjs` คำนวณแผนภาพ SVG และทดสอบความถูกต้องของสูตร · `lib/kdiagram.mjs` วาดแผนภาพลูกอื่นฝั่งเซิร์ฟเวอร์จาก KPuzzle · `lib/scramble.mjs` ตัวสุ่ม scramble ที่เขียนเอง (แบบ random-move — `cubing/scramble` ใช้ module worker ซึ่งสร้างไม่ขึ้นใน bundle ของ Next)
+- **Testing:** สคริปต์ Node.js ธรรมดา 3 ไฟล์ใน `tests/` (`npm test`) · **Lint:** ESLint (`npm run lint`)
 
 ---
 
@@ -47,11 +51,13 @@ speedcube-pro/
 │   ├── 2x2/              # คู่มือ 2x2 (LBL / Ortega)
 │   ├── 3x3/              # คู่มือ 3x3 (Beginner, F2L, OLL, PLL)
 │   ├── 4x4/              # คู่มือ 4x4 (Reduction & Parity)
+│   ├── 5x5/ 6x6/ 7x7/    # คู่มือลูกใหญ่ (ใช้ BigCubePage ร่วมกัน)
 │   ├── megaminx/         # คู่มือ Megaminx
 │   ├── pyraminx/         # คู่มือ Pyraminx
 │   ├── skewb/            # คู่มือ Skewb
 │   ├── square1/          # คู่มือ Square-1
 │   ├── clock/            # คู่มือ Rubik's Clock
+│   ├── timer/            # ตัวจับเวลา + Scramble (TimerClient.jsx)
 │   ├── globals.css       # Global styles & Tailwind CSS v4 imports
 │   ├── layout.jsx        # Root Layout & Navigation
 │   ├── page.jsx          # Home / Redirect Handler
@@ -59,7 +65,8 @@ speedcube-pro/
 │   └── robots.js         # Robots.txt configuration
 ├── components/           # UI Components
 │   ├── AlgCard.jsx       # การ์ดแสดงสูตรพร้อม 3D/Diagram
-│   ├── CaseBrowser.jsx   # ตารางเคส OLL/PLL: ตัวกรองหมวด + Flashcard
+│   ├── BigCubePage.jsx   # หน้าคู่มือ 5x5 / 6x6 / 7x7 (โครงเดียว ต่างกันที่ข้อมูล)
+│   ├── CaseBrowser.jsx   # ตารางเคส OLL/PLL: ตัวกรองหมวด + Flashcard + ฝึกสุ่มเคส
 │   ├── ColorDiagram.jsx  # แผนภาพนิ่งที่สลับตามสีด้านบน
 │   ├── HomeRedirect.jsx  # พากลับไปแท็บล่าสุดเมื่อเปิดหน้าแรก
 │   ├── MiniCube.jsx      # ลูกจิ๋ว 3D แบบ CSS (เคสตัวอย่าง / เป้าหมายของขั้น)
@@ -74,10 +81,13 @@ speedcube-pro/
 │   ├── cube.mjs          # เอนจินคำนวณ State ของรูบิค 3x3 + ตัววาดแผนภาพ SVG
 │   ├── data.mjs          # ข้อมูลสูตรทั้งหมดทุกลูก
 │   ├── kdiagram.mjs      # แผนภาพลูกอื่น (KPuzzle + เทมเพลต SVG ของ cubing.js)
+│   ├── scramble.mjs      # ตัวสุ่ม scramble ทุกลูก (random-move)
+│   ├── timer.mjs         # สถิติเวลา: ao5 / ao12 / best / mean, +2 / DNF
 │   └── site.mjs          # URL ของเว็บ + metadata ต่อหน้า (OG/Twitter)
 └── tests/                # Automated Tests
-    ├── engine.test.mjs   # ตรวจสูตร 3x3 ทั้งหมดกับเอนจิน
-    └── kpuzzle.test.mjs  # ตรวจสูตรลูกอื่นกับ KPuzzle (ลูกจำลองจริง)
+    ├── engine.test.mjs   # ตรวจสูตร 3x3 ทั้งหมดกับเอนจิน + ข้อความ Beginner ทีละขั้น
+    ├── kpuzzle.test.mjs  # ตรวจสูตรลูกอื่นกับ KPuzzle (ลูกจำลองจริง) รวม 5x5-7x7
+    └── tools.test.mjs    # ตรวจตัวสุ่ม scramble ทุกลูกกับ KPuzzle + สถิติของ Timer
 ```
 
 ---
@@ -89,15 +99,17 @@ speedcube-pro/
 | `/` | Landing page (จำแท็บล่าสุดและ Redirect ไปยังหมวดหมู่ที่ดูล่าสุด) |
 | `/3x3` | Beginner 7 Steps + ทางลัด 7 เคสชั้นบนสุด |
 | `/3x3/f2l` | Cross Technique & F2L ครบ 94 เคส (ชุดเริ่มต้น 11 + Full 41 + Advanced/Expert 53) |
-| `/3x3/oll` | OLL ครบ 57 เคส + ชุด 2-Look 10 เคส พร้อม Filter & Flashcard Mode |
-| `/3x3/pll` | PLL ครบ 21 เคส พร้อม Diagram ลูกศร & Flashcard Mode |
+| `/3x3/oll` | OLL ครบ 57 เคส + ชุด 2-Look 10 เคส พร้อม Filter, Flashcard และโหมดฝึกสุ่มเคส |
+| `/3x3/pll` | PLL ครบ 21 เคส พร้อม Diagram ลูกศร, Flashcard และโหมดฝึกสุ่มเคส |
 | `/2x2` | คู่มือวิธีแก้ 2x2 (LBL + Ortega PBL) |
 | `/4x4` | คู่มือวิธีแก้ 4x4 (Center, Edge Pairing, OLL/PLL Parity) |
+| `/5x5` `/6x6` `/7x7` | คู่มือลูกใหญ่แบบ Reduction (Center, จับคู่ขอบ, ปีกกลับด้าน, Parity ของ 6x6) |
 | `/pyraminx` | คู่มือวิธีแก้ Pyraminx (Last 3 Edges) |
 | `/megaminx` | คู่มือวิธีแก้ Megaminx |
 | `/skewb` | คู่มือวิธีแก้ Skewb (หน้าแรก, บิดมุม, วน Centers) |
 | `/square1` | คู่มือวิธีแก้ Square-1 (คืนทรง, มุม, ขอบ, Parity) |
 | `/clock` | คู่มือวิธีแก้ Rubik's Clock แบบเป็นระบบ |
+| `/timer` | ตัวจับเวลา + Scramble ทุกลูก พร้อม ao5 / ao12 |
 
 ---
 
